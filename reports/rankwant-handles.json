@@ -1,0 +1,272 @@
+[
+  {
+    "username": "rankwant",
+    "kind": "kanal",
+    "why": "brendning o'zi — eng qimmatlisi",
+    "status": "FREE"
+  },
+  {
+    "username": "rank_want",
+    "kind": "kanal",
+    "why": "brend, ajratilgan",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantuz",
+    "kind": "kanal",
+    "why": "brend + mamlakat",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwant_uz",
+    "kind": "kanal",
+    "why": "brend + mamlakat, ajratilgan",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwanthq",
+    "kind": "kanal",
+    "why": "shtab — rasmiy kanal uchun",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantteam",
+    "kind": "kanal",
+    "why": "jamoa",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantofficial",
+    "kind": "kanal",
+    "why": "rasmiy",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantnews",
+    "kind": "kanal",
+    "why": "yangiliklar",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantlive",
+    "kind": "kanal",
+    "why": "jonli musobaqalar",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantclub",
+    "kind": "kanal",
+    "why": "hamjamiyat",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantcp",
+    "kind": "kanal",
+    "why": "competitive programming",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantapp",
+    "kind": "kanal",
+    "why": "ilova",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantlab",
+    "kind": "kanal",
+    "why": "laboratoriya",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantdev",
+    "kind": "kanal",
+    "why": "ishlab chiquvchilar",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantolimpiada",
+    "kind": "kanal",
+    "why": "olimpiada yo'nalishi",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantuzb",
+    "kind": "kanal",
+    "why": "brend + UZB",
+    "status": "FREE"
+  },
+  {
+    "username": "wantrank",
+    "kind": "kanal",
+    "why": "teskari tartib",
+    "status": "FREE"
+  },
+  {
+    "username": "rankuz",
+    "kind": "kanal",
+    "why": "qisqa",
+    "status": "FRAGMENT"
+  },
+  {
+    "username": "qvant",
+    "kind": "kanal",
+    "why": "ichki valyuta nomi — juda qisqa, band bo'lishi ehtimoli katta",
+    "status": "TAKEN"
+  },
+  {
+    "username": "qvantuz",
+    "kind": "kanal",
+    "why": "valyuta + mamlakat",
+    "status": "TAKEN"
+  },
+  {
+    "username": "qvant_uz",
+    "kind": "kanal",
+    "why": "valyuta + mamlakat, ajratilgan",
+    "status": "FREE"
+  },
+  {
+    "username": "qvantcoin",
+    "kind": "kanal",
+    "why": "valyuta, to'liq",
+    "status": "FREE"
+  },
+  {
+    "username": "qvantcoinuz",
+    "kind": "kanal",
+    "why": "valyuta + mamlakat",
+    "status": "FREE"
+  },
+  {
+    "username": "qvantlab",
+    "kind": "kanal",
+    "why": "valyuta + lab",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantcommunity",
+    "kind": "kanal",
+    "why": "hamjamiyat, to'liq",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantcontest",
+    "kind": "kanal",
+    "why": "musobaqalar",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantarchive",
+    "kind": "kanal",
+    "why": "arxiv",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantsupport",
+    "kind": "kanal",
+    "why": "yordam kanali",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantstaff",
+    "kind": "kanal",
+    "why": "ichki staff kanali",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantalerts",
+    "kind": "kanal",
+    "why": "ogohlantirishlar",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantbot",
+    "kind": "bot",
+    "why": "asosiy bot",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwant_bot",
+    "kind": "bot",
+    "why": "asosiy bot, ajratilgan",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantuzbot",
+    "kind": "bot",
+    "why": "bot + mamlakat",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwant_uz_bot",
+    "kind": "bot",
+    "why": "bot + mamlakat, ajratilgan",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantalertbot",
+    "kind": "bot",
+    "why": "bildirishnoma boti",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantnotifybot",
+    "kind": "bot",
+    "why": "bildirishnoma boti",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantjudgebot",
+    "kind": "bot",
+    "why": "verdikt boti",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantstaffbot",
+    "kind": "bot",
+    "why": "staff boti",
+    "status": "FREE"
+  },
+  {
+    "username": "qvantbot",
+    "kind": "bot",
+    "why": "valyuta boti",
+    "status": "TAKEN"
+  },
+  {
+    "username": "qvantuzbot",
+    "kind": "bot",
+    "why": "valyuta boti + mamlakat",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantloginbot",
+    "kind": "bot",
+    "why": "kirish uchun (ADR-0016)",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantauthbot",
+    "kind": "bot",
+    "why": "kirish uchun",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantcpbot",
+    "kind": "bot",
+    "why": "cp boti",
+    "status": "FREE"
+  },
+  {
+    "username": "rankwantcontestbot",
+    "kind": "bot",
+    "why": "musobaqa boti",
+    "status": "FREE"
+  },
+  {
+    "username": "rankbot_uz",
+    "kind": "bot",
+    "why": "qisqa bot",
+    "status": "FREE"
+  }
+]

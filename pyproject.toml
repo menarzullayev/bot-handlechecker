@@ -1,0 +1,41 @@
+[project]
+name = "handlechecker"
+version = "0.1.0"
+description = "O'zbekcha so'zlardan Telegram username band/bo'sh tekshiruv"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "uzbek-text-tools>=0.1.0",
+    "huggingface_hub>=0.20",
+    "httpx>=0.27",
+    "pydantic-settings>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+telegram = ["kurigram>=2.0", "qrcode>=7.4"]
+chinese = ["pypinyin>=0.50"]
+
+[project.scripts]
+hc-fetch-words = "handlechecker.words.cli:fetch_main"
+hc-build-words = "handlechecker.words.cli:build_main"
+hc-smoke-words = "handlechecker.words.cli:smoke_main"
+hc-filter-fragment = "handlechecker.fragment.cli:filter_main"
+hc-watch-fragment = "handlechecker.fragment.cli:watch_main"
+hc-filter-tme = "handlechecker.tme.cli:filter_main"
+hc-watch-tme = "handlechecker.tme.cli:watch_main"
+hc-telegram-config = "handlechecker.telegram.cli:config_main"
+hc-auth-session = "handlechecker.telegram.cli:auth_main"
+hc-mtproto = "handlechecker.mtproto.cli:main"
+hc-claim = "handlechecker.claim:main"
+hc-names = "handlechecker.names.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
