@@ -8,8 +8,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-import httpx
-
+from handlechecker.http import AsyncClient
 from handlechecker.tme.cache import DEFAULT_DB_PATH, TmeCache
 from handlechecker.tme.scrape import TmeResult, TmeStatus, USER_AGENT, fetch_tme_status
 from handlechecker.words.fetch import DEFAULT_DATA_DIR
@@ -63,7 +62,7 @@ async def _writer(
 
 async def _worker(
     queue: asyncio.Queue[str | None],
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     write_queue: asyncio.Queue[TmeResult | None],
 ) -> None:
     while True:
@@ -107,13 +106,12 @@ async def run_tme_filter(
     for _ in range(workers):
         work_queue.put_nowait(None)
 
-    limits = httpx.Limits(max_connections=workers + 4, max_keepalive_connections=workers)
     writer_task = asyncio.create_task(_writer(write_queue, cache))
-    async with httpx.AsyncClient(
+    async with AsyncClient(
         headers={"User-Agent": USER_AGENT, "Accept-Language": "en"},
         timeout=15.0,
         follow_redirects=True,
-        limits=limits,
+        max_connections=workers + 4,
     ) as client:
         tasks = [asyncio.create_task(_worker(work_queue, client, write_queue)) for _ in range(workers)]
         await work_queue.join()

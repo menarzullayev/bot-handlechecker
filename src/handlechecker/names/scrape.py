@@ -9,7 +9,8 @@ from enum import StrEnum
 from html import unescape
 from typing import Any
 
-import httpx
+
+from handlechecker.http import AsyncClient, Response
 
 BASE_URL = "https://ismlarim.uz"
 SITEMAP_UZ = f"{BASE_URL}/sitemap-uz.xml"
@@ -106,21 +107,21 @@ def parse_sitemap_xml(xml: str) -> list[str]:
     return out
 
 
-async def fetch_sitemap_slugs(client: httpx.AsyncClient) -> list[str]:
+async def fetch_sitemap_slugs(client: AsyncClient) -> list[str]:
     resp = await client.get(SITEMAP_UZ)
     resp.raise_for_status()
     return parse_sitemap_xml(resp.text)
 
 
 async def fetch_name_detail(
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     slug: str,
     *,
     semaphore: asyncio.Semaphore | None = None,
 ) -> IsmlarimName:
     url = f"{BASE_URL}/uz/name/{slug}"
 
-    async def _get() -> httpx.Response:
+    async def _get() -> Response:
         return await client.get(url)
 
     if semaphore:
@@ -147,7 +148,7 @@ async def scrape_ismlarim(
 ) -> list[IsmlarimName]:
     """Sitemap + ixtiyoriy sahifa scrape."""
     headers = {"User-Agent": USER_AGENT}
-    async with httpx.AsyncClient(
+    async with AsyncClient(
         headers=headers,
         timeout=REQUEST_TIMEOUT,
         follow_redirects=True,

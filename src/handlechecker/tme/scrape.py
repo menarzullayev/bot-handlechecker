@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from html import unescape
 
-import httpx
+from handlechecker.http import HTTP_ERRORS, AsyncClient
 
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -144,7 +144,7 @@ def classify_tme_html(username: str, html: str, *, http_status: int = 200) -> Tm
 
 
 async def fetch_tme_status(
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     username: str,
     *,
     retries: int = 3,
@@ -158,7 +158,7 @@ async def fetch_tme_status(
             if result.status != TmeStatus.ERROR or attempt == retries - 1:
                 return result
             last = result
-        except httpx.HTTPError as exc:
+        except HTTP_ERRORS as exc:
             last = TmeResult(
                 username=username,
                 status=TmeStatus.ERROR,

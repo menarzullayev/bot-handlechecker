@@ -9,8 +9,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Callable
 
-import httpx
-
 from handlechecker.fragment.cache import DEFAULT_DB_PATH, FragmentCache
 from handlechecker.fragment.scrape import (
     FRAGMENT_HTTP_TIMEOUT,
@@ -22,6 +20,7 @@ from handlechecker.fragment.scrape import (
     bootstrap_fragment_session,
     fetch_fragment_status,
 )
+from handlechecker.http import AsyncClient
 from handlechecker.words.fetch import DEFAULT_DATA_DIR
 from handlechecker.words.pipeline import CANDIDATES_PATH
 
@@ -30,7 +29,7 @@ FILTERED_PATH = DEFAULT_DATA_DIR / "processed" / "fragment_filtered.jsonl"
 STATS_PATH = DEFAULT_DATA_DIR / "processed" / "fragment_filter.stats.json"
 PROGRESS_PATH = DEFAULT_DATA_DIR / "processed" / "fragment_filter.progress.json"
 
-# Har batch yangi httpx client — stale keepalive ulanishlari qotishining oldini oladi
+# Har batch yangi HTTP client — stale keepalive ulanishlari qotishining oldini oladi
 DEFAULT_BATCH_SIZE = 100
 BATCH_TIMEOUT_SEC = 90.0
 
@@ -90,7 +89,7 @@ async def _writer(
 
 async def _worker(
     queue: asyncio.Queue[str | None],
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     session: FragmentApiSession,
     write_queue: asyncio.Queue[FragmentResult | None],
 ) -> None:
@@ -158,19 +157,16 @@ async def _run_fragment_batch(
     for _ in range(workers):
         work_queue.put_nowait(None)
 
-    limits = httpx.Limits(
-        max_connections=workers + 2,
-        max_keepalive_connections=0,
-    )
     writer_task = asyncio.create_task(_writer(write_queue, cache))
     worker_tasks: list[asyncio.Task[None]] = []
     timed_out = False
 
-    async with httpx.AsyncClient(
+    async with AsyncClient(
         headers={"User-Agent": USER_AGENT, "Accept-Language": "en"},
         timeout=FRAGMENT_HTTP_TIMEOUT,
         follow_redirects=True,
-        limits=limits,
+        max_connections=workers + 2,
+        force_close=True,
     ) as client:
         try:
             session = await asyncio.wait_for(

@@ -9,7 +9,9 @@ from enum import StrEnum
 from html import unescape
 from typing import Any
 
-import httpx
+import aiohttp
+
+from handlechecker.http import HTTP_ERRORS, AsyncClient
 
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -17,7 +19,7 @@ USER_AGENT = (
 )
 FRAGMENT_BASE_URL = "https://fragment.com"
 # connect/read/pool alohida — osilib qolgan keepalive ulanishlarni kesadi
-FRAGMENT_HTTP_TIMEOUT = httpx.Timeout(15.0, connect=8.0, read=15.0, write=10.0, pool=10.0)
+FRAGMENT_HTTP_TIMEOUT = aiohttp.ClientTimeout(total=None, connect=10.0, sock_connect=8.0, sock_read=15.0)
 REQUEST_TIMEOUT = FRAGMENT_HTTP_TIMEOUT  # eski nom
 WORKER_TIMEOUT_SEC = 30.0
 
@@ -207,7 +209,7 @@ def classify_fragment_username_html(username: str, html: str, *, http_status: in
     )
 
 
-async def bootstrap_fragment_session(client: httpx.AsyncClient) -> FragmentApiSession:
+async def bootstrap_fragment_session(client: AsyncClient) -> FragmentApiSession:
     """Cookie va API hash olish uchun bosh sahifani yuklaydi."""
     resp = await client.get(f"{FRAGMENT_BASE_URL}/")
     resp.raise_for_status()
@@ -217,14 +219,14 @@ async def bootstrap_fragment_session(client: httpx.AsyncClient) -> FragmentApiSe
     return FragmentApiSession(api_url=f"{FRAGMENT_BASE_URL}/api?hash={match.group(1)}")
 
 
-async def _refresh_session(client: httpx.AsyncClient, session: FragmentApiSession) -> None:
+async def _refresh_session(client: AsyncClient, session: FragmentApiSession) -> None:
     fresh = await bootstrap_fragment_session(client)
     async with session.lock:
         session.api_url = fresh.api_url
 
 
 async def _search_once(
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     session: FragmentApiSession,
     username: str,
 ) -> FragmentResult:
@@ -277,7 +279,7 @@ async def _search_once(
     )
 
 
-async def _username_page_once(client: httpx.AsyncClient, username: str) -> FragmentResult:
+async def _username_page_once(client: AsyncClient, username: str) -> FragmentResult:
     resp = await client.get(
         f"{FRAGMENT_BASE_URL}/username/{username}",
         headers={
@@ -316,7 +318,7 @@ async def _username_page_once(client: httpx.AsyncClient, username: str) -> Fragm
 
 
 async def fetch_fragment_status(
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     username: str,
     *,
     session: FragmentApiSession,
@@ -337,7 +339,7 @@ async def fetch_fragment_status(
             if attempt == retries - 1:
                 return result
             last = result
-        except httpx.HTTPError as exc:
+        except HTTP_ERRORS as exc:
             last = FragmentResult(
                 username=username,
                 status=FragmentStatus.ERROR,

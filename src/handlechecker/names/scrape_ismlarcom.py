@@ -9,8 +9,8 @@ from html import unescape
 from typing import Any
 from urllib.parse import unquote
 
-import httpx
 
+from handlechecker.http import AsyncClient, Response
 from handlechecker.names.scrape import NameGender, slug_to_display
 
 BASE_URL = "https://ismlar.com"
@@ -146,13 +146,13 @@ def parse_name_page(slug: str, html: str) -> IsmlarcomName:
     )
 
 
-async def fetch_sitemap_slugs(client: httpx.AsyncClient) -> list[str]:
+async def fetch_sitemap_slugs(client: AsyncClient) -> list[str]:
     resp = await client.get(SITEMAP_NAMES)
     resp.raise_for_status()
     return parse_sitemap_latin_slugs(resp.text)
 
 
-async def fetch_top100_ranks(client: httpx.AsyncClient) -> dict[str, int]:
+async def fetch_top100_ranks(client: AsyncClient) -> dict[str, int]:
     resp = await client.get(TOP100_URL)
     resp.raise_for_status()
     ranks: dict[str, int] = {}
@@ -164,7 +164,7 @@ async def fetch_top100_ranks(client: httpx.AsyncClient) -> dict[str, int]:
 _PAGE_LINK_RE = re.compile(r"\?page=(\d+)")
 
 
-async def fetch_letter_genders(client: httpx.AsyncClient) -> dict[str, NameGender]:
+async def fetch_letter_genders(client: AsyncClient) -> dict[str, NameGender]:
     """Harf sahifalaridan slug → gender (barcha sahifalar)."""
     genders: dict[str, NameGender] = {}
 
@@ -193,14 +193,14 @@ async def fetch_letter_genders(client: httpx.AsyncClient) -> dict[str, NameGende
 
 
 async def fetch_name_detail(
-    client: httpx.AsyncClient,
+    client: AsyncClient,
     slug: str,
     *,
     semaphore: asyncio.Semaphore | None = None,
 ) -> IsmlarcomName:
     url = f"{BASE_URL}/name/{slug}"
 
-    async def _get() -> httpx.Response:
+    async def _get() -> Response:
         return await client.get(url)
 
     if semaphore:
@@ -239,7 +239,7 @@ async def scrape_ismlarcom(
   4. Sahifa scrape — gender + ma'no (ixtiyoriy)
     """
     headers = {"User-Agent": USER_AGENT}
-    async with httpx.AsyncClient(
+    async with AsyncClient(
         headers=headers,
         timeout=REQUEST_TIMEOUT,
         follow_redirects=True,
