@@ -156,7 +156,9 @@ def save_session(
         "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "session_file": str(path),
     }
-    meta_file_path(slot).write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    meta_file_path(slot).write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     _update_env_slot(slot, session_string.strip())
     return path
 

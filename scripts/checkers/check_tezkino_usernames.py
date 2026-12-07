@@ -6,13 +6,13 @@ Telegram public username namespace bir — kanal/guruh/user uchun bir xil
 
 Natija: FREE / FRAGMENT / TAKEN / INVALID + brend balli bo'yicha TOP-20 FREE.
 """
+
 from __future__ import annotations
 
 import asyncio
 import importlib
 import re
 import time
-from pathlib import Path
 
 # ── Nomzodlar: brend + kanal/guruh + bot ──────────────────────────────────
 CHANNEL_GROUP = [
@@ -339,8 +339,10 @@ async def main() -> None:
     top20 = free_sorted[:20]
 
     print("\n" + "═" * 56)
-    print(f"🟢 FREE {len(free)} | 🟣 FRAGMENT {len(fragment)} | "
-          f"🔴 TAKEN {len(taken)} | ⛔ INVALID {len(invalid)}")
+    print(
+        f"🟢 FREE {len(free)} | 🟣 FRAGMENT {len(fragment)} | "
+        f"🔴 TAKEN {len(taken)} | ⛔ INVALID {len(invalid)}"
+    )
     print("\n🏆 TOP-20 FREE (brend balli bo'yicha):\n")
     for n, (u, sc, kind) in enumerate(top20, 1):
         tag = "bot" if kind == "bot" else "channel/group"
@@ -352,8 +354,10 @@ async def main() -> None:
     out = out_dir / f"tezkino_usernames_results_{suffix}.txt"
     with out.open("w", encoding="utf-8") as f:
         f.write(f"# Tezkino username check (set={suffix})\n")
-        f.write(f"# candidates={len(CANDIDATES)} free={len(free)} "
-                f"fragment={len(fragment)} taken={len(taken)}\n\n")
+        f.write(
+            f"# candidates={len(CANDIDATES)} free={len(free)} "
+            f"fragment={len(fragment)} taken={len(taken)}\n\n"
+        )
         f.write("## TOP-20 FREE\n")
         for n, (u, sc, kind) in enumerate(top20, 1):
             f.write(f"{n}. @{u}  score={sc}  kind={kind}\n")

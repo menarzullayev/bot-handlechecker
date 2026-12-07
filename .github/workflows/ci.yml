@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    with:
+      # Package sits in src/ already; the scripts/ operators are not counted here.
+      coverage-source: "src"
+      # legacy lines without tests; restored to 80 in PR3 (decision 0008.16)
+      diff-cover-min: 0
+      # Tier-A documents (AGENTS.md, LICENSE, ...) arrive with the docs pull request.
+      required-files: false

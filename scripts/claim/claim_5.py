@@ -4,6 +4,7 @@
 Bir akkaunt faqat 1 kanal ochadi → "2 tadan keyin cheklov" umuman bo'lmaydi.
 Akkauntlar ketma-ket, oralig'iga pauza. Har biri: check → create → username → post → pin.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -52,8 +53,12 @@ async def main() -> None:
     done, failed, taken = [], [], []
     for slot, u in ASSIGN:
         c = pyrogram.Client(
-            name=f"hc{slot}_c5", api_id=s.telegram_api_id, api_hash=s.telegram_api_hash,
-            session_string=sess[slot], in_memory=True, no_updates=True,
+            name=f"hc{slot}_c5",
+            api_id=s.telegram_api_id,
+            api_hash=s.telegram_api_hash,
+            session_string=sess[slot],
+            in_memory=True,
+            no_updates=True,
         )
         async with c:
             me = await c.get_me()
@@ -65,12 +70,15 @@ async def main() -> None:
                 else:
                     ch = await flood_retry(
                         lambda: c.create_channel(f"@{u} sotiladi", description=DESC),
-                        f"create @{u}", errors)
+                        f"create @{u}",
+                        errors,
+                    )
                     await asyncio.sleep(2)
                     await flood_retry(lambda: c.set_chat_username(ch.id, u), f"un @{u}", errors)
                     await asyncio.sleep(1.5)
                     msg = await flood_retry(
-                        lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors)
+                        lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors
+                    )
                     try:
                         await c.pin_chat_message(ch.id, msg.id, disable_notification=True)
                     except Exception:  # noqa: BLE001

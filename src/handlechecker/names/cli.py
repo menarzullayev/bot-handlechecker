@@ -12,23 +12,20 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from handlechecker.fragment.cache import DEFAULT_DB_PATH as FRAGMENT_DB
 from handlechecker.fragment.filter import run_fragment_filter
 from handlechecker.mtproto.filter import run_mtproto_filter
 from handlechecker.names.chinese_candidates import (
     CHINESE_CANDIDATES_PATH,
-    CHINESE_STATS_PATH,
     CHINESE_TOP100K_PATH,
     build_chinese_candidates,
 )
 from handlechecker.names.gram_candidates import (
     GRAM_CANDIDATES_PATH,
-    GRAM_PRIORITY_PATH,
-    GRAM_STATS_PATH,
     build_gram_candidates,
     build_gram_priority_candidates,
-    export_free_top50,
 )
 from handlechecker.names.pipeline import (
     CANDIDATES_PATH,
@@ -103,7 +100,9 @@ def _check_running() -> bool:
     return bool(out.stdout.strip())
 
 
-def _progress_for_usernames(usernames: set[str], db_path: Path, table: str) -> tuple[int, Counter[str]]:
+def _progress_for_usernames(
+    usernames: set[str], db_path: Path, table: str
+) -> tuple[int, Counter[str]]:
     conn = sqlite3.connect(db_path)
     try:
         rows = conn.execute(f"SELECT username, status FROM {table}").fetchall()
@@ -126,7 +125,9 @@ def watch_main(args: argparse.Namespace) -> None:
                 print("\033[2J\033[H", end="")
 
             now = time.time()
-            frag_done, frag_status = _progress_for_usernames(username_set, FRAGMENT_CACHE, "fragment_checks")
+            frag_done, frag_status = _progress_for_usernames(
+                username_set, FRAGMENT_CACHE, "fragment_checks"
+            )
             unlisted = frag_status.get("unlisted", 0)
             conn = sqlite3.connect(FRAGMENT_CACHE)
             unlisted_names = {
@@ -166,10 +167,14 @@ def watch_main(args: argparse.Namespace) -> None:
             print(f"           [{bar}]")
             if rate:
                 print(f"Tezlik:    {rate:.1f}/s  |  ETA: ~{eta_min:.0f} min")
-            print(f"  unlisted: {unlisted:,}  taken: {frag_status.get('taken', 0):,}  fragment: {frag_status.get('available', 0) + frag_status.get('sold', 0) + frag_status.get('on_auction', 0) + frag_status.get('for_sale', 0):,}")
+            print(
+                f"  unlisted: {unlisted:,}  taken: {frag_status.get('taken', 0):,}  fragment: {frag_status.get('available', 0) + frag_status.get('sold', 0) + frag_status.get('on_auction', 0) + frag_status.get('for_sale', 0):,}"
+            )
             print()
             print(f"t.me:      {tme_done:,} / {len(unlisted_names):,} unlisted")
-            print(f"  maybe_free: {tme_status.get('maybe_free', 0):,}  taken: {tme_status.get('taken', 0):,}")
+            print(
+                f"  maybe_free: {tme_status.get('maybe_free', 0):,}  taken: {tme_status.get('taken', 0):,}"
+            )
             print(f"\n{time.strftime('%H:%M:%S')}  (Ctrl+C)")
             time.sleep(args.interval)
     except KeyboardInterrupt:
@@ -189,7 +194,7 @@ def check_main(
     taken_dest: Path | None = None,
     stats_dest: Path | None = None,
     label: str = "check",
-) -> dict:
+) -> dict[str, Any]:
     source_path = Path(source or CANDIDATES_PATH)
     unlisted_path = unlisted_dest or UNLISTED_PATH
     filtered_path = filtered_dest or FILTERED_PATH
@@ -198,7 +203,10 @@ def check_main(
     stats_path = stats_dest or CHECK_STATS_PATH
 
     if not source_path.is_file():
-        print(f"Nomzodlar topilmadi: {source_path}. Avval scrape + build ishga tushiring.", file=sys.stderr)
+        print(
+            f"Nomzodlar topilmadi: {source_path}. Avval scrape + build ishga tushiring.",
+            file=sys.stderr,
+        )
         raise SystemExit(1)
 
     print(f"{label}: Fragment ({source_path.name}, limit={limit or 'all'})...")
@@ -236,7 +244,9 @@ def check_main(
             "tme_taken": str(taken_path),
         },
     }
-    stats_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    stats_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return summary
 
@@ -250,7 +260,7 @@ def mtproto_run(
     taken_dest: Path,
     errors_dest: Path,
     stats_dest: Path,
-) -> dict:
+) -> dict[str, Any]:
     print(f"MTProto filter ({source})...")
     stats = asyncio.run(
         run_mtproto_filter(
@@ -348,7 +358,10 @@ def build_chinese_main(args: argparse.Namespace) -> None:
 def check_chinese_main(args: argparse.Namespace) -> None:
     source_path = Path(args.source)
     if not source_path.is_file():
-        print(f"Nomzodlar topilmadi: {source_path}. Avval build-chinese ishga tushiring.", file=sys.stderr)
+        print(
+            f"Nomzodlar topilmadi: {source_path}. Avval build-chinese ishga tushiring.",
+            file=sys.stderr,
+        )
         raise SystemExit(1)
 
     print(f"Chinese: Fragment ({source_path.name}, limit={args.limit or 'all'})...")
@@ -373,7 +386,9 @@ def check_chinese_main(args: argparse.Namespace) -> None:
             "fragment_filtered": str(CN_FILTERED_PATH),
         },
     }
-    CN_FRAGMENT_STATS_PATH.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    CN_FRAGMENT_STATS_PATH.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
@@ -456,9 +471,7 @@ def scrape_ismlarcom_main(args: argparse.Namespace) -> None:
     male = sum(1 for n in names if n.gender.value == "male")
     female = sum(1 for n in names if n.gender.value == "female")
     top100 = sum(1 for n in names if n.top100_rank)
-    print(
-        f"Yozildi: {path} ({len(names)} ism, o'g'il={male}, qiz={female}, top100={top100})"
-    )
+    print(f"Yozildi: {path} ({len(names)} ism, o'g'il={male}, qiz={female}, top100={top100})")
 
 
 def build_ismlarcom_main(args: argparse.Namespace) -> None:
@@ -537,7 +550,9 @@ def main() -> None:
     p_ic = sub.add_parser("scrape-ismlarcom", help="ismlar.com dan yig'ish")
     p_ic.add_argument("--limit", type=int, default=None)
     p_ic.add_argument("--no-details", action="store_true", help="faqat sitemap + harf gender")
-    p_ic.add_argument("--no-letters", action="store_true", help="harf sahifalarini o'tkazib yuborish")
+    p_ic.add_argument(
+        "--no-letters", action="store_true", help="harf sahifalarini o'tkazib yuborish"
+    )
     p_ic.add_argument("--workers", type=int, default=8)
     p_ic.add_argument("--delay", type=float, default=0.12)
     p_ic.add_argument("--out", type=str, default=str(ISMLARCOM_NAMES_RAW_PATH))
@@ -577,7 +592,9 @@ def main() -> None:
     p_check_ic = sub.add_parser("check-ismlarcom", help="ismlar.com Fragment + t.me")
     p_check_ic.add_argument("--limit", type=int, default=None)
     p_check_ic.add_argument("--workers", type=int, default=4)
-    p_check_ic.add_argument("--batch-size", type=int, default=100, help="Fragment batch (yangi HTTP client)")
+    p_check_ic.add_argument(
+        "--batch-size", type=int, default=100, help="Fragment batch (yangi HTTP client)"
+    )
     p_check_ic.add_argument("--source", type=str, default=str(ISMLARCOM_CANDIDATES_PATH))
     p_check_ic.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True)
     p_check_ic.set_defaults(func=check_ismlarcom_main)

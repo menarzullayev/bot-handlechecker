@@ -8,7 +8,7 @@ import contextlib
 import importlib
 import json
 import time
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -99,7 +99,7 @@ async def claim_username(
         return ClaimResult(username=username, slot=slot, status="available_dry_run")
 
     title = _channel_title(username)
-    for attempt in range(3):
+    for _attempt in range(3):
         try:
             chat = await client.create_channel(title, description=f"@{username}")
             channel_id = int(chat.id)
@@ -175,7 +175,7 @@ async def run_claims(
                 row["ts"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(
-                f"[{i+1}/{len(usernames)}] slot={slot} @{username} -> {result.status}"
+                f"[{i + 1}/{len(usernames)}] slot={slot} @{username} -> {result.status}"
                 + (f" id={result.channel_id}" if result.channel_id else "")
                 + (f" ({result.error_code})" if result.error else "")
             )

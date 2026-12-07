@@ -4,6 +4,7 @@
 Telegram cheklovi: bir akkaunt ~10 ta PUBLIC (username'li) kanal/guruh ochishi
 mumkin. Bepul username'larni kanal qilib egallash uchun eng "bo'sh" akkaunt kerak.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -17,9 +18,12 @@ async def audit(slot: int, sess: str, settings) -> dict:  # type: ignore[no-unty
     pyrogram = importlib.import_module("pyrogram")
     enums = importlib.import_module("pyrogram.enums")
     c = pyrogram.Client(
-        name=f"hc_slot_{slot}", api_id=settings.telegram_api_id,
-        api_hash=settings.telegram_api_hash, session_string=sess,
-        in_memory=True, no_updates=True,
+        name=f"hc_slot_{slot}",
+        api_id=settings.telegram_api_id,
+        api_hash=settings.telegram_api_hash,
+        session_string=sess,
+        in_memory=True,
+        no_updates=True,
     )
     owned_ch = owned_grp = public_owned = total = 0
     me_name = ""
@@ -42,9 +46,13 @@ async def audit(slot: int, sess: str, settings) -> dict:  # type: ignore[no-unty
                 if getattr(chat, "username", None):
                     public_owned += 1
     return {
-        "slot": slot, "user": me_name, "total_dialogs": total,
-        "owned_channels": owned_ch, "owned_groups": owned_grp,
-        "owned_total": owned_ch + owned_grp, "public_owned": public_owned,
+        "slot": slot,
+        "user": me_name,
+        "total_dialogs": total,
+        "owned_channels": owned_ch,
+        "owned_groups": owned_grp,
+        "owned_total": owned_ch + owned_grp,
+        "public_owned": public_owned,
     }
 
 
@@ -61,23 +69,29 @@ async def main() -> None:
         await asyncio.sleep(1)
 
     print("\n" + "═" * 70)
-    print(f"{'SLOT':<5}{'AKKAUNT':<22}{'EGA:kanal':<11}{'EGA:guruh':<11}"
-          f"{'PUBLIC ega':<11}{'BO_SH JOY (10-public)':<8}")
+    print(
+        f"{'SLOT':<5}{'AKKAUNT':<22}{'EGA:kanal':<11}{'EGA:guruh':<11}"
+        f"{'PUBLIC ega':<11}{'BO_SH JOY (10-public)':<8}"
+    )
     print("─" * 70)
     ok = [r for r in rows if "error" not in r]
     ok.sort(key=lambda r: r["public_owned"])
     for r in ok:
         headroom = 10 - r["public_owned"]
-        print(f"{r['slot']:<5}@{r['user']:<21}{r['owned_channels']:<11}"
-              f"{r['owned_groups']:<11}{r['public_owned']:<11}{headroom:<8}")
+        print(
+            f"{r['slot']:<5}@{r['user']:<21}{r['owned_channels']:<11}"
+            f"{r['owned_groups']:<11}{r['public_owned']:<11}{headroom:<8}"
+        )
     for r in rows:
         if "error" in r:
             print(f"{r['slot']:<5}XATO: {r['error']}")
 
     if ok:
         best = ok[0]
-        print(f"\n🎯 ENG BO'SH: slot {best['slot']} (@{best['user']}) — "
-              f"{best['public_owned']} public ega, {10 - best['public_owned']} joy bo'sh")
+        print(
+            f"\n🎯 ENG BO'SH: slot {best['slot']} (@{best['user']}) — "
+            f"{best['public_owned']} public ega, {10 - best['public_owned']} joy bo'sh"
+        )
 
 
 if __name__ == "__main__":

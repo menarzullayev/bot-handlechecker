@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import time
-from pathlib import Path
 from typing import Any
 
 from handlechecker.config import get_settings
@@ -107,16 +105,17 @@ async def probe_one(app: Any, bot: str) -> dict[str, Any]:
     # faqat yangi xabarlar — message_id > oxirgi start
     last_ids = {m.id for m in after_start}
     new_msgs = [m for m in after_click if m.id not in last_ids]
-    row["steps"].append({
-        "action": f"click:{btn_text}",
-        "messages": [_msg_dict(m) for m in (new_msgs or after_click[-2:])],
-    })
+    row["steps"].append(
+        {
+            "action": f"click:{btn_text}",
+            "messages": [_msg_dict(m) for m in (new_msgs or after_click[-2:])],
+        }
+    )
     row["status"] = "ok" if new_msgs or len(after_click) > len(after_start) else "no_change"
     return row
 
 
 async def main() -> None:
-    import pyrogram
     from pyrogram import Client
 
     sessions = load_sessions_with_slots()
@@ -147,7 +146,10 @@ async def main() -> None:
                     "error_code": str(getattr(exc, "ID", type(exc).__name__)),
                 }
             results.append(r)
-            print(f"[{i+1}/{len(CAPTCHA_BOTS)}] @{bot} -> {r.get('status')} btn={r.get('clicked_button','')}", flush=True)
+            print(
+                f"[{i + 1}/{len(CAPTCHA_BOTS)}] @{bot} -> {r.get('status')} btn={r.get('clicked_button', '')}",
+                flush=True,
+            )
             await asyncio.sleep(3)
     finally:
         await app.stop()

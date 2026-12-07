@@ -5,6 +5,7 @@ Kanal yaratish cheklovi qattiq (2 tadan keyin kutish) → har MUVAFFAQIYATLI
 yaratishdan keyin 60s pauza; FloodWait bo'lsa aynan o'sha nomzod qayta urinadi.
 Bo'sh kanalni O'CHIRMAYDI (oldingi skriptdagi bug yo'q).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -44,8 +45,12 @@ async def main() -> None:
     s = get_settings()
     sess = dict(load_sessions_with_slots())
     c = pyrogram.Client(
-        name="hc5_resume", api_id=s.telegram_api_id, api_hash=s.telegram_api_hash,
-        session_string=sess[5], in_memory=True, no_updates=True,
+        name="hc5_resume",
+        api_id=s.telegram_api_id,
+        api_hash=s.telegram_api_hash,
+        session_string=sess[5],
+        in_memory=True,
+        no_updates=True,
     )
     done, failed = [], []
     async with c:
@@ -55,13 +60,14 @@ async def main() -> None:
             title = f"@{u} sotiladi"
             try:
                 ch = await flood_retry(
-                    lambda: c.create_channel(title, description=DESC), f"create @{u}", errors)
+                    lambda: c.create_channel(title, description=DESC), f"create @{u}", errors
+                )
                 await asyncio.sleep(2)
-                await flood_retry(
-                    lambda: c.set_chat_username(ch.id, u), f"username @{u}", errors)
+                await flood_retry(lambda: c.set_chat_username(ch.id, u), f"username @{u}", errors)
                 await asyncio.sleep(1.5)
                 msg = await flood_retry(
-                    lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors)
+                    lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors
+                )
                 try:
                     await c.pin_chat_message(ch.id, msg.id, disable_notification=True)
                 except Exception:  # noqa: BLE001

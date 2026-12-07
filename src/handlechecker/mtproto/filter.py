@@ -42,8 +42,8 @@ def _errors() -> Any:
     return importlib.import_module("pyrogram.errors")
 
 
-def _load_rows(path: Path) -> list[dict]:
-    rows: list[dict] = []
+def _load_rows(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     with path.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -204,10 +204,17 @@ async def _slot_worker(
                 wait_sec = int(getattr(exc, "value", getattr(exc, "x", 0)) or 0)
                 state.floods.append({"wait_sec": wait_sec, "after_checks": state.checks})
                 ctx.flood_events.append(
-                    {"slot": state.slot, "wait_sec": wait_sec, "after_checks": state.checks, "username": username}
+                    {
+                        "slot": state.slot,
+                        "wait_sec": wait_sec,
+                        "after_checks": state.checks,
+                        "username": username,
+                    }
                 )
                 if ctx.probe_mode and wait_sec >= ctx.flood_stop_sec:
-                    ctx.stopped_reason = f"slot {state.slot} FloodWait {wait_sec}s (≥{ctx.flood_stop_sec}s)"
+                    ctx.stopped_reason = (
+                        f"slot {state.slot} FloodWait {wait_sec}s (≥{ctx.flood_stop_sec}s)"
+                    )
                     ctx.stop_event.set()
                     return
                 state.parked_until = time.time() + wait_sec
@@ -244,7 +251,8 @@ async def _run_pool(
 
     writer_task = asyncio.create_task(_writer(write_queue, cache))
     workers = [
-        asyncio.create_task(_slot_worker(state, work_queue, write_queue, ctx)) for state in slot_states
+        asyncio.create_task(_slot_worker(state, work_queue, write_queue, ctx))
+        for state in slot_states
     ]
 
     wait_done = asyncio.create_task(work_queue.join())
@@ -279,11 +287,11 @@ async def _run_pool(
 
 
 def _select_rows(
-    rows: list[dict],
+    rows: list[dict[str, Any]],
     *,
     limit: int | None,
     random_sample: bool,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     if limit is None:
         return rows
     if random_sample and len(rows) > limit:
@@ -292,16 +300,16 @@ def _select_rows(
 
 
 def _export_jsonl(
-    rows: list[dict],
+    rows: list[dict[str, Any]],
     cache: MtprotoCache,
     *,
     free_dest: Path = FREE_PATH,
     taken_dest: Path = TAKEN_PATH,
     errors_dest: Path = ERRORS_PATH,
 ) -> dict[str, int]:
-    free_rows: list[dict] = []
-    taken_rows: list[dict] = []
-    error_rows: list[dict] = []
+    free_rows: list[dict[str, Any]] = []
+    taken_rows: list[dict[str, Any]] = []
+    error_rows: list[dict[str, Any]] = []
     counts: Counter[str] = Counter()
 
     for row in rows:
@@ -351,7 +359,7 @@ async def run_mtproto_probe(
     limit: int = DEFAULT_PROBE_LIMIT,
     resume: bool = True,
     flood_stop_sec: int = DEFAULT_FLOOD_STOP_SEC,
-) -> dict:
+) -> dict[str, Any]:
     source = source or DEFAULT_SOURCE
     rows = _load_rows(source)
     sample_rows = _select_rows(rows, limit=limit, random_sample=True)
@@ -422,8 +430,12 @@ async def run_mtproto_probe(
 
     rate_plan = build_rate_plan(stats)
     stats["rate_plan"] = rate_plan
-    PROBE_STATS_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    RATE_PLAN_PATH.write_text(json.dumps(rate_plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    PROBE_STATS_PATH.write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    RATE_PLAN_PATH.write_text(
+        json.dumps(rate_plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return stats
 
 
@@ -437,7 +449,7 @@ async def run_mtproto_filter(
     taken_dest: Path | None = None,
     errors_dest: Path | None = None,
     stats_dest: Path | None = None,
-) -> dict:
+) -> dict[str, Any]:
     source = source or DEFAULT_SOURCE
     rows = _load_rows(source)
 
@@ -489,7 +501,8 @@ async def run_mtproto_filter(
         "elapsed_sec": round(elapsed, 1),
         "workers": len(sessions),
         "delay_sec_per_account": effective_delay,
-        "daily_limit_per_account": daily_limit_per_account or rate_plan.get("daily_limit_per_account"),
+        "daily_limit_per_account": daily_limit_per_account
+        or rate_plan.get("daily_limit_per_account"),
         "flood_events": ctx.flood_events,
         "per_slot_checks": dict(ctx.per_slot_checks),
         "rate_plan_source": str(RATE_PLAN_PATH) if RATE_PLAN_PATH.is_file() else None,

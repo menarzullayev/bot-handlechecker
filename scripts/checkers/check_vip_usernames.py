@@ -13,14 +13,13 @@ Uch holat ajratiladi:
 7 ta sessiya round-robin bilan aylanadi; FloodWait bo'lgan akkaunt "sovish"
 vaqtigacha o'tkazib yuboriladi. Natija faylga yoziladi.
 """
+
 from __future__ import annotations
 
 import asyncio
 import importlib
-import time
-from pathlib import Path
-
 import os
+import time
 
 PREFIX = os.environ.get("VIP_PREFIX", "vip")  # "vip" yoki "vip_" ...
 START = int(os.environ.get("VIP_START", "10"))
@@ -45,7 +44,7 @@ class Acct:
     def __init__(self, slot: int, client) -> None:  # type: ignore[no-untyped-def]
         self.slot = slot
         self.client = client
-        self.ready_at = 0.0        # shu vaqtdan oldin ishlatilmaydi
+        self.ready_at = 0.0  # shu vaqtdan oldin ishlatilmaydi
         self.checks = 0
 
 
@@ -84,16 +83,21 @@ async def main() -> None:
         print("❌ Sessiya topilmadi.")
         return
 
-    print(f"🔗 {len(sessions)} sessiya {[s for s, _ in sessions]} | "
-          f"{len(CANDIDATES)} nomzod (@{PREFIX}{START} .. @{PREFIX}{END}) | "
-          f"delay {PER_ACCT_DELAY}s\n")
+    print(
+        f"🔗 {len(sessions)} sessiya {[s for s, _ in sessions]} | "
+        f"{len(CANDIDATES)} nomzod (@{PREFIX}{START} .. @{PREFIX}{END}) | "
+        f"delay {PER_ACCT_DELAY}s\n"
+    )
 
     accts: list[Acct] = []
     for slot_no, sess in sessions:
         c = pyrogram.Client(
-            name=f"hc_slot_{slot_no}", api_id=settings.telegram_api_id,
-            api_hash=settings.telegram_api_hash, session_string=sess,
-            in_memory=True, no_updates=True,
+            name=f"hc_slot_{slot_no}",
+            api_id=settings.telegram_api_id,
+            api_hash=settings.telegram_api_hash,
+            session_string=sess,
+            in_memory=True,
+            no_updates=True,
         )
         await c.start()
         accts.append(Acct(slot_no, c))
@@ -139,23 +143,27 @@ async def main() -> None:
             elif state == "TAKEN":
                 taken.append(username)
             elif state == "INVALID":
-                reserved.append(username)   # collectible/rezerv — jim sanaymiz
+                reserved.append(username)  # collectible/rezerv — jim sanaymiz
             else:
                 other.append((username, extra))
                 print(f"  ⚠️  @{username}  {extra}")
 
             if i % 100 == 0:
-                print(f"     … {i}/{len(CANDIDATES)}  "
-                      f"(🟢{len(free)} 🟣{len(fragment)} 🔴band {len(taken)} "
-                      f"⛔rezerv {len(reserved)})")
+                print(
+                    f"     … {i}/{len(CANDIDATES)}  "
+                    f"(🟢{len(free)} 🟣{len(fragment)} 🔴band {len(taken)} "
+                    f"⛔rezerv {len(reserved)})"
+                )
     finally:
         for a in accts:
             await a.client.stop()
 
     print("\n" + "═" * 46)
     print(f"🟢 BEPUL ({len(free)}): " + (", ".join("@" + u for u in free) or "yo'q"))
-    print(f"🟣 FRAGMENT/pullik ({len(fragment)}): "
-          + (", ".join("@" + u for u in fragment[:30]) + (" …" if len(fragment) > 30 else "")))
+    print(
+        f"🟣 FRAGMENT/pullik ({len(fragment)}): "
+        + (", ".join("@" + u for u in fragment[:30]) + (" …" if len(fragment) > 30 else ""))
+    )
     print(f"🔴 BAND (kimdadir): {len(taken)}")
     print(f"⛔ REZERV/collectible (olib bo'lmaydi): {len(reserved)}")
     if other:
@@ -163,6 +171,7 @@ async def main() -> None:
     print("Akkaunt yuklamasi:", {a.slot: a.checks for a in accts})
 
     from handlechecker.config import PROJECT_ROOT
+
     suffix = "_underscore" if PREFIX.endswith("_") else ""
     results_dir = PROJECT_ROOT / "results"
     results_dir.mkdir(exist_ok=True)

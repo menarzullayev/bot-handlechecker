@@ -110,7 +110,12 @@ async def main() -> None:
                     await asyncio.sleep(wait + 1)
                     result = await _check_one(client, username)
                 else:
-                    result = {"username": username, "available": None, "ms": 0, "error": str(e)[:60]}
+                    result = {
+                        "username": username,
+                        "available": None,
+                        "ms": 0,
+                        "error": str(e)[:60],
+                    }
 
             if result["available"] is True:
                 icon = "✅"

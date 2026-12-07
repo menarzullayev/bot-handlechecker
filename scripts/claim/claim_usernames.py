@@ -5,6 +5,7 @@ Har biri uchun: kanal yarat → username biriktir → tavsif → "sotiladi" post
 Username biriktirish muvaffaqiyatsiz bo'lsa (masalan PUBLIC_TOO_MUCH) — bo'sh
 kanal o'chiriladi va nomzod "muvaffaqiyatsiz" deb belgilanadi (slot 6 uchun).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -33,8 +34,12 @@ async def main() -> None:
     s = get_settings()
     sessions = dict(load_sessions_with_slots())
     c = pyrogram.Client(
-        name="hc5_claim", api_id=s.telegram_api_id, api_hash=s.telegram_api_hash,
-        session_string=sessions[5], in_memory=True, no_updates=True,
+        name="hc5_claim",
+        api_id=s.telegram_api_id,
+        api_hash=s.telegram_api_hash,
+        session_string=sessions[5],
+        in_memory=True,
+        no_updates=True,
     )
     done, failed = [], []
     async with c:
@@ -64,7 +69,7 @@ async def main() -> None:
                 try:
                     if "ch" in dir() and ch and not any(d[0] == u for d in done):
                         await c.delete_channel(ch.id)
-                        print(f"        (bo'sh kanal o'chirildi)")
+                        print("        (bo'sh kanal o'chirildi)")
                 except Exception:  # noqa: BLE001
                     pass
             await asyncio.sleep(4)  # kanallar orasida — flood oldini

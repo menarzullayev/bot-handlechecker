@@ -12,24 +12,24 @@ from pathlib import Path
 
 CANDIDATES = [
     # ── "Sirli yozuv/belgi" (gram=yozuv bilan chuqur semantik mos) ────────
-    "Enigram",     # enigma (jumboq/sir) + gram — chegara silliq qo'shiladi
-    "Runegram",    # rune = sirli qadimiy yozuv belgisi
+    "Enigram",  # enigma (jumboq/sir) + gram — chegara silliq qo'shiladi
+    "Runegram",  # rune = sirli qadimiy yozuv belgisi
     "Ciphergram",  # cipher = shifrlangan yozuv
-    "Sigilgram",   # sigil = sehrli muhr/belgi
-    "Codexgram",   # codex = qadimiy maxfiy qo'lyozma
-    "Glyphgram",   # glyph = sirli belgi
+    "Sigilgram",  # sigil = sehrli muhr/belgi
+    "Codexgram",  # codex = qadimiy maxfiy qo'lyozma
+    "Glyphgram",  # glyph = sirli belgi
     # ── Xavfsiz boshpana mavzusi ────────────────────────────────────────────
-    "Havengram",   # haven = xavfsiz boshpana
-    "Nookgram",    # nook = yashirin burchak
+    "Havengram",  # haven = xavfsiz boshpana
+    "Nookgram",  # nook = yashirin burchak
     "Grottogram",  # grotto = yashirin g'or
     "Alcovegram",  # alcove = xilvat joy
-    "Cachegram",   # cache = yashirin g'amlama (dasturchi uchun qo'sh ma'no)
+    "Cachegram",  # cache = yashirin g'amlama (dasturchi uchun qo'sh ma'no)
     # ── Saqlash / iz qoldirish (o'chirilgan xabar feature'iga bog'liq) ─────
-    "Embergram",   # ember = so'nmagan cho'g', iz qoladi
-    "Frostgram",   # frost = muzlatib saqlash
+    "Embergram",  # ember = so'nmagan cho'g', iz qoladi
+    "Frostgram",  # frost = muzlatib saqlash
     "Vellumgram",  # vellum = qadimiy saqlanadigan yozuv materiali
     "Ledgergram",  # ledger = doimiy yozuv/qayd, hech narsa yo'qolmaydi
-    "Wanegram",    # wane = sekin so'nish (oy so'nishi) — vaqtinchalik yo'qolish g'oyasi
+    "Wanegram",  # wane = sekin so'nish (oy so'nishi) — vaqtinchalik yo'qolish g'oyasi
     # ── Yangi fonetik variatsiyalar (sof shakllar, oldin sinalmagan) ───────
     "Hushgram",
     "Wispgram",
@@ -96,7 +96,12 @@ async def main() -> None:
                     await asyncio.sleep(wait + 1)
                     result = await _check_one(client, username)
                 else:
-                    result = {"username": username, "available": None, "ms": 0, "error": str(e)[:60]}
+                    result = {
+                        "username": username,
+                        "available": None,
+                        "ms": 0,
+                        "error": str(e)[:60],
+                    }
 
             if result["available"] is True:
                 icon = "✅"

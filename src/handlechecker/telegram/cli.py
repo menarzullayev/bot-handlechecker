@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+from typing import Any
 
 from handlechecker.config import get_settings
 from handlechecker.telegram.auth import login_phone, login_qr
@@ -13,14 +14,16 @@ from handlechecker.telegram.session_store import list_sessions
 
 def config_main() -> None:
     s = get_settings()
-    print(f"TELEGRAM_API_ID:  {s.telegram_api_id or '(yo\'q)'}")
-    print(f"TELEGRAM_API_HASH: {'*' * 8 + s.telegram_api_hash[-4:] if s.telegram_api_hash else '(yo\'q)'}")
+    print(f"TELEGRAM_API_ID:  {s.telegram_api_id or "(yo'q)"}")
+    print(
+        f"TELEGRAM_API_HASH: {'*' * 8 + s.telegram_api_hash[-4:] if s.telegram_api_hash else "(yo'q)"}"
+    )
     print(f"telegram_configured: {s.telegram_configured}")
     sessions = s.session_strings()
     print(f"sessions: {len(sessions)}")
 
 
-def _print_saved(result: dict) -> None:
+def _print_saved(result: dict[str, Any]) -> None:
     print("\n✅ Session saqlandi")
     print(f"   Slot:       {result['slot']}")
     print(f"   User:       {result.get('first_name')} (id={result['telegram_id']})")
@@ -65,9 +68,7 @@ def auth_main() -> None:
         return
 
     if args.command == "phone":
-        result = asyncio.run(
-            login_phone(phone=args.phone, slot=args.slot, password=args.password)
-        )
+        result = asyncio.run(login_phone(phone=args.phone, slot=args.slot, password=args.password))
         _print_saved(result)
         return
 

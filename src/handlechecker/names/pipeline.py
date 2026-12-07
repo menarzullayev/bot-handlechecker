@@ -7,7 +7,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-from handlechecker.names.scrape import IsmlarimName
 from handlechecker.words.fetch import DEFAULT_DATA_DIR
 from handlechecker.words.normalize import word_to_username_candidates
 

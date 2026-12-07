@@ -66,7 +66,9 @@ class AsyncClient:
         self._session = aiohttp.ClientSession(
             headers=self._headers,
             timeout=self._timeout,
-            connector=aiohttp.TCPConnector(limit=self._max_connections, force_close=self._force_close),
+            connector=aiohttp.TCPConnector(
+                limit=self._max_connections, force_close=self._force_close
+            ),
             trust_env=True,
         )
         return self
@@ -79,7 +81,9 @@ class AsyncClient:
     async def request(self, method: str, url: str, **kwargs: Any) -> Response:
         if self._session is None:
             raise RuntimeError("AsyncClient faqat `async with` ichida ishlaydi")
-        async with self._session.request(method, url, allow_redirects=self._follow_redirects, **kwargs) as resp:
+        async with self._session.request(
+            method, url, allow_redirects=self._follow_redirects, **kwargs
+        ) as resp:
             content = await resp.read()
             return Response(resp.status, content, resp.charset or "utf-8", str(resp.url))
 

@@ -9,7 +9,6 @@ from html import unescape
 from typing import Any
 from urllib.parse import unquote
 
-
 from handlechecker.http import AsyncClient, Response
 from handlechecker.names.scrape import NameGender, slug_to_display
 
@@ -31,7 +30,7 @@ _NAME_HREF_RE = re.compile(
     re.IGNORECASE,
 )
 _H1_RE = re.compile(
-    r'<h1[^>]*>\s*([^<]+?)\s*</h1>',
+    r"<h1[^>]*>\s*([^<]+?)\s*</h1>",
     re.IGNORECASE | re.DOTALL,
 )
 _OG_DESC_RE = re.compile(
@@ -40,8 +39,34 @@ _OG_DESC_RE = re.compile(
 )
 
 _BOY_LETTERS = [
-    "A", "B", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
-    "Q", "R", "S", "T", "U", "V", "X", "Y", "Z", "Oʻ", "Gʻ", "Sh", "Ch",
+    "A",
+    "B",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "X",
+    "Y",
+    "Z",
+    "Oʻ",
+    "Gʻ",
+    "Sh",
+    "Ch",
 ]
 _GIRL_LETTERS = _BOY_LETTERS.copy()
 
@@ -231,12 +256,12 @@ async def scrape_ismlarcom(
     delay_sec: float = 0.12,
 ) -> list[IsmlarcomName]:
     """
-    ismlar.com bazasini yig'ish.
+      ismlar.com bazasini yig'ish.
 
-  1. Sitemap — to'liq slug ro'yxati (~19k)
-  2. Harf sahifalari — gender (ixtiyoriy, tez)
-  3. Top 100 — mashhurlik reytingi
-  4. Sahifa scrape — gender + ma'no (ixtiyoriy)
+    1. Sitemap — to'liq slug ro'yxati (~19k)
+    2. Harf sahifalari — gender (ixtiyoriy, tez)
+    3. Top 100 — mashhurlik reytingi
+    4. Sahifa scrape — gender + ma'no (ixtiyoriy)
     """
     headers = {"User-Agent": USER_AGENT}
     async with AsyncClient(

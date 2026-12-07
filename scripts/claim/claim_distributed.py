@@ -6,6 +6,7 @@ Har biri uchun: check_username → create_channel → set_username → post → 
 FloodWait bo'lsa kutib qayta urinadi. Bir akkaunt kam kanal ochgani uchun
 create-flood minimal.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -55,8 +56,12 @@ async def main() -> None:
     done, failed, taken = [], [], []
     for slot, unames in ASSIGN.items():
         c = pyrogram.Client(
-            name=f"hc{slot}_dist", api_id=s.telegram_api_id, api_hash=s.telegram_api_hash,
-            session_string=sess[slot], in_memory=True, no_updates=True,
+            name=f"hc{slot}_dist",
+            api_id=s.telegram_api_id,
+            api_hash=s.telegram_api_hash,
+            session_string=sess[slot],
+            in_memory=True,
+            no_updates=True,
         )
         async with c:
             me = await c.get_me()
@@ -64,20 +69,25 @@ async def main() -> None:
             for j, u in enumerate(unames):
                 try:
                     free = await flood_retry(
-                        lambda: c.check_username("me", u), f"check @{u}", errors)
+                        lambda: c.check_username("me", u), f"check @{u}", errors
+                    )
                     if not free:
                         taken.append(u)
                         print(f"  🔴 @{u} endi band — o'tkazildi", flush=True)
                         continue
                     ch = await flood_retry(
                         lambda: c.create_channel(f"@{u} sotiladi", description=DESC),
-                        f"create @{u}", errors)
+                        f"create @{u}",
+                        errors,
+                    )
                     await asyncio.sleep(2)
                     await flood_retry(
-                        lambda: c.set_chat_username(ch.id, u), f"username @{u}", errors)
+                        lambda: c.set_chat_username(ch.id, u), f"username @{u}", errors
+                    )
                     await asyncio.sleep(1.5)
                     msg = await flood_retry(
-                        lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors)
+                        lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors
+                    )
                     try:
                         await c.pin_chat_message(ch.id, msg.id, disable_notification=True)
                     except Exception:  # noqa: BLE001

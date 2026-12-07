@@ -12,21 +12,21 @@ from pathlib import Path
 
 # Har biri: [ildiz so'z] + gram, chok yashiringan portmanteau, fonetik mantiq bilan.
 CANDIDATES = [
-    "Privagram",   # privacy — chok yashirilgan, asosiy qiymatni to'g'ridan-to'g'ri emas, oqim bilan
-    "Cryogram",    # cryo (muzlatilgan/saqlangan) — o'chirilgan xabar saqlash feature'iga metafora
-    "Ethergram",   # ether (ko'rinmas muhit) — maxfiy aloqa hissi, yumshoq oqim
-    "Auragram",    # aura (shaxsiy maydon) — maxfiylikni tashqi ko'rinishsiz ifodalaydi
-    "Terragram",   # terra (yer, mustahkam) — ishonchlilik, yaxshi fonetik balans
-    "Vantagram",   # vantage (strategik ustunlik) — premium/strategik his
-    "Apexgram",    # apex (cho'qqi) — qattiq K tovushi, "eng yaxshisi" hissi
-    "Milogram",    # milligram bilan fonetik o'yin — eslab qolinadigan pun
-    "Verogram",    # vero (lot. haqiqiy) — "chinakam Telegram" degan ma'no
-    "Lumogram",    # lumo (yorug'lik) — aniqlik/shaffoflik pozitsiyasi (ghost'ga qarama-qarshi burchak)
-    "Nomadgram",   # nomad (erkin harakat) — cross-platform "istalgan joyda" hissi
-    "Briskgram",   # brisk (tez, jonli) — native tezlik, qattiq undoshlar
-    "Onyxgram",    # onyx (qora tosh) — nafis+qorong'i estetika, maxfiylikka mos
-    "Zephygram",   # zephyr (yengil shabada) — sezilmas, yengil, tez
-    "Halogram",    # halo (himoya halqasi) + "hologram" bilan fonetik o'xshashlik — kuchli pun
+    "Privagram",  # privacy — chok yashirilgan, asosiy qiymatni to'g'ridan-to'g'ri emas, oqim bilan
+    "Cryogram",  # cryo (muzlatilgan/saqlangan) — o'chirilgan xabar saqlash feature'iga metafora
+    "Ethergram",  # ether (ko'rinmas muhit) — maxfiy aloqa hissi, yumshoq oqim
+    "Auragram",  # aura (shaxsiy maydon) — maxfiylikni tashqi ko'rinishsiz ifodalaydi
+    "Terragram",  # terra (yer, mustahkam) — ishonchlilik, yaxshi fonetik balans
+    "Vantagram",  # vantage (strategik ustunlik) — premium/strategik his
+    "Apexgram",  # apex (cho'qqi) — qattiq K tovushi, "eng yaxshisi" hissi
+    "Milogram",  # milligram bilan fonetik o'yin — eslab qolinadigan pun
+    "Verogram",  # vero (lot. haqiqiy) — "chinakam Telegram" degan ma'no
+    "Lumogram",  # lumo (yorug'lik) — aniqlik/shaffoflik pozitsiyasi (ghost'ga qarama-qarshi burchak)
+    "Nomadgram",  # nomad (erkin harakat) — cross-platform "istalgan joyda" hissi
+    "Briskgram",  # brisk (tez, jonli) — native tezlik, qattiq undoshlar
+    "Onyxgram",  # onyx (qora tosh) — nafis+qorong'i estetika, maxfiylikka mos
+    "Zephygram",  # zephyr (yengil shabada) — sezilmas, yengil, tez
+    "Halogram",  # halo (himoya halqasi) + "hologram" bilan fonetik o'xshashlik — kuchli pun
 ]
 
 assert len(CANDIDATES) == 15, f"15 ta kerak, {len(CANDIDATES)} ta bor"
@@ -88,7 +88,12 @@ async def main() -> None:
                     await asyncio.sleep(wait + 1)
                     result = await _check_one(client, username)
                 else:
-                    result = {"username": username, "available": None, "ms": 0, "error": str(e)[:60]}
+                    result = {
+                        "username": username,
+                        "available": None,
+                        "ms": 0,
+                        "error": str(e)[:60],
+                    }
 
             if result["available"] is True:
                 icon = "✅"

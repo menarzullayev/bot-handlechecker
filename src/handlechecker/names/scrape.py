@@ -9,7 +9,6 @@ from enum import StrEnum
 from html import unescape
 from typing import Any
 
-
 from handlechecker.http import AsyncClient, Response
 
 BASE_URL = "https://ismlarim.uz"
@@ -78,7 +77,9 @@ def parse_name_page(slug: str, html: str) -> IsmlarimName:
                 continue
             if "/" in raw or len(raw) < 2:
                 continue
-            if slug.replace("-", "") in raw.lower().replace(" ", "").replace("'", "").replace("ʻ", ""):
+            if slug.replace("-", "") in raw.lower().replace(" ", "").replace("'", "").replace(
+                "ʻ", ""
+            ):
                 name = unescape(raw)
                 break
             if raw[0].isupper() and len(raw) <= 40:

@@ -81,9 +81,7 @@ CANDIDATES = list(dict.fromkeys(CHANNEL_GROUP + BOTS))
 PER_ACCT_DELAY = float(__import__("os").environ.get("VIP_DELAY", "2.0"))
 COOLDOWN_PAD = 3
 _SLOTS_ENV = __import__("os").environ.get("VIP_SLOTS", "").strip()
-ALLOW_SLOTS = (
-    {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
-)
+ALLOW_SLOTS = {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
 
 
 async def check_one(client, username: str):  # type: ignore[no-untyped-def]
@@ -126,9 +124,7 @@ async def main() -> None:
         print("❌ Sessiya topilmadi.")
         return
 
-    print(
-        f"📋 Global brend check | {len(sessions)} sessiya | {len(CANDIDATES)} nomzod\n"
-    )
+    print(f"📋 Global brend check | {len(sessions)} sessiya | {len(CANDIDATES)} nomzod\n")
 
     accts: list[Acct] = []
     for slot_no, sess in sessions:
@@ -171,9 +167,7 @@ async def main() -> None:
             acct.ready_at = time.monotonic() + PER_ACCT_DELAY
             i += 1
             results[username] = state
-            icon = {"FREE": "🟢", "TAKEN": "🔴", "FRAGMENT": "🟣", "INVALID": "⛔"}.get(
-                state, "⚠️"
-            )
+            icon = {"FREE": "🟢", "TAKEN": "🔴", "FRAGMENT": "🟣", "INVALID": "⛔"}.get(state, "⚠️")
             print(f"  {icon} @{username:22s} {state}")
     finally:
         for a in accts:

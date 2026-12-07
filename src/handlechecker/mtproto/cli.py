@@ -37,7 +37,9 @@ def main() -> None:
 
     p_filter = sub.add_parser("filter", help="To'liq MTProto filtr")
     p_filter.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
-    p_filter.add_argument("--delay", type=float, default=None, help="Har account so'rov orasidagi delay (s)")
+    p_filter.add_argument(
+        "--delay", type=float, default=None, help="Har account so'rov orasidagi delay (s)"
+    )
     p_filter.add_argument("--daily-limit-per-account", type=int, default=None)
     p_filter.add_argument("--no-resume", action="store_true")
 

@@ -19,7 +19,9 @@ USER_AGENT = (
 )
 FRAGMENT_BASE_URL = "https://fragment.com"
 # connect/read/pool alohida — osilib qolgan keepalive ulanishlarni kesadi
-FRAGMENT_HTTP_TIMEOUT = aiohttp.ClientTimeout(total=None, connect=10.0, sock_connect=8.0, sock_read=15.0)
+FRAGMENT_HTTP_TIMEOUT = aiohttp.ClientTimeout(
+    total=None, connect=10.0, sock_connect=8.0, sock_read=15.0
+)
 REQUEST_TIMEOUT = FRAGMENT_HTTP_TIMEOUT  # eski nom
 WORKER_TIMEOUT_SEC = 30.0
 
@@ -114,7 +116,9 @@ def _status_label_from_row(row: str) -> str | None:
     return None
 
 
-def classify_fragment_search_html(username: str, html: str, *, http_status: int = 200) -> FragmentResult:
+def classify_fragment_search_html(
+    username: str, html: str, *, http_status: int = 200
+) -> FragmentResult:
     """searchAuctions javobidagi HTML dan username holatini aniqlaydi."""
     if http_status >= 400:
         return FragmentResult(
@@ -126,7 +130,9 @@ def classify_fragment_search_html(username: str, html: str, *, http_status: int 
 
     row = _row_for_username(html, username)
     if row is None:
-        return FragmentResult(username=username, status=FragmentStatus.UNLISTED, http_status=http_status)
+        return FragmentResult(
+            username=username, status=FragmentStatus.UNLISTED, http_status=http_status
+        )
 
     if "tm-status-unavail" in row or "js-auction-unavail" in row:
         raw = _status_label_from_row(row)
@@ -170,7 +176,9 @@ def classify_fragment_search_html(username: str, html: str, *, http_status: int 
     )
 
 
-def classify_fragment_username_html(username: str, html: str, *, http_status: int = 200) -> FragmentResult:
+def classify_fragment_username_html(
+    username: str, html: str, *, http_status: int = 200
+) -> FragmentResult:
     """GET /username/{name} javobidagi HTML dan holatni aniqlaydi."""
     if http_status >= 400:
         return FragmentResult(
@@ -308,7 +316,9 @@ async def _username_page_once(client: AsyncClient, username: str) -> FragmentRes
         )
 
     if "h" not in payload:
-        return FragmentResult(username=username, status=FragmentStatus.UNLISTED, http_status=resp.status_code)
+        return FragmentResult(
+            username=username, status=FragmentStatus.UNLISTED, http_status=resp.status_code
+        )
 
     return classify_fragment_username_html(
         username,

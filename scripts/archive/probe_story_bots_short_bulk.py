@@ -50,7 +50,7 @@ def _flood_wait_sec(exc: BaseException) -> int | None:
         if v is not None:
             try:
                 return max(int(v), 0)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
     m = _FLOOD_RE.search(str(exc))
     if m:
@@ -192,7 +192,9 @@ async def probe_bulk(
                 await asyncio.sleep(send_delay_sec)
 
         send_ok = sum(1 for r in send_results.values() if r.get("send_status") == "ok")
-        print(f"Yuborildi: {send_ok}/{len(bots)} ({time.perf_counter() - t_start:.1f}s)", flush=True)
+        print(
+            f"Yuborildi: {send_ok}/{len(bots)} ({time.perf_counter() - t_start:.1f}s)", flush=True
+        )
 
         await asyncio.sleep(wait_sec)
         print(f"{wait_sec}s kutildi, javoblar tekshirilmoqda...", flush=True)

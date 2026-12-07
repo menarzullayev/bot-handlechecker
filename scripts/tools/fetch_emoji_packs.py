@@ -30,9 +30,12 @@ async def main() -> None:
         return
     slot, sess = sessions[0]
     client = pyrogram.Client(
-        name=f"hc_{slot}", api_id=settings.telegram_api_id,
-        api_hash=settings.telegram_api_hash, session_string=sess,
-        in_memory=True, no_updates=True,
+        name=f"hc_{slot}",
+        api_id=settings.telegram_api_id,
+        api_hash=settings.telegram_api_hash,
+        session_string=sess,
+        in_memory=True,
+        no_updates=True,
     )
 
     out: dict = {}

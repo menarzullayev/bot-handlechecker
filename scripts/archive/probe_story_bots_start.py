@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import re
 import time
 from pathlib import Path
 from typing import Any
@@ -79,12 +78,15 @@ def _classify(text: str, buttons: list[dict[str, str]]) -> dict[str, Any]:
         "download_story": has("story", "stories", "historia", "истори", "hikoya")
         and has("download", "save", "saver", "yukla", "скач", "grab", "get", "olish"),
         "link_input": has("link", "url", "username", "user", "profil", "profile", "@", "havola"),
-        "premium_paid": has("premium", "vip", "paid", "subscribe", "stars", "ton", "payment", "obuna"),
+        "premium_paid": has(
+            "premium", "vip", "paid", "subscribe", "stars", "ton", "payment", "obuna"
+        ),
         "language_menu": has("language", "til", "lang", "рус", "english", "o'zbek"),
         "help_menu": has("help", "yordam", "qollanma", "guide", "faq"),
         "channel_required": has("channel", "kanal", "join", "azo", "subscribe"),
         "inline_keyboard": bool(buttons),
-        "mentions_telegram_story": has("telegram story", "tg story", "insta") or "story" in combined,
+        "mentions_telegram_story": has("telegram story", "tg story", "insta")
+        or "story" in combined,
     }
     langs = []
     if has("рус", "скачать", "истори"):
@@ -107,7 +109,6 @@ async def probe_bots(
     delay_sec: float = 4.0,
     wait_sec: float = 5.0,
 ) -> list[dict[str, Any]]:
-    import pyrogram
     from pyrogram import Client
 
     sessions = load_sessions_with_slots()
@@ -161,7 +162,7 @@ async def probe_bots(
             row["elapsed_sec"] = round(time.perf_counter() - t0, 2)
             results.append(row)
             print(
-                f"[{i+1}/{len(bots)}] @{bot} -> {row['status']}"
+                f"[{i + 1}/{len(bots)}] @{bot} -> {row['status']}"
                 + (f" ({row.get('error_code')})" if row.get("error_code") else ""),
                 flush=True,
             )
@@ -219,14 +220,14 @@ def _write_analysis(results: list[dict[str, Any]]) -> None:
             lines.append(f"- Matn: {text}")
             btns = main.get("buttons") or []
             if btns:
-                labels = ", ".join(f"`{b.get('text','')[:40]}`" for b in btns[:8])
+                labels = ", ".join(f"`{b.get('text', '')[:40]}`" for b in btns[:8])
                 lines.append(f"- Tugmalar ({len(btns)}): {labels}")
             feats = (r.get("analysis") or {}).get("features") or {}
             active = [k for k, v in feats.items() if v]
             if active:
                 lines.append(f"- Feature: {', '.join(active)}")
         elif st == "error":
-            lines.append(f"- Xato: `{r.get('error_code')}` {r.get('error','')[:200]}")
+            lines.append(f"- Xato: `{r.get('error_code')}` {r.get('error', '')[:200]}")
         lines.append("")
 
     REPORT_MD.write_text("\n".join(lines), encoding="utf-8")
