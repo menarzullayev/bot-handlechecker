@@ -1,0 +1,98 @@
+{
+ "display": {
+  "  ": "",
+  "Marhabo (Marxabo)": "Marhabo",
+  "Muhammad / Muxammad": "Muhammad"
+ },
+ "name_links": [],
+ "rate_plan_empty": {
+  "daily_limit_per_account": null,
+  "delay_sec_per_account": 0.5,
+  "derived_from": "probe",
+  "estimated_checks_per_day": 120959,
+  "estimated_full_scan_days": 0.3,
+  "flood_stop_triggered": false,
+  "max_flood_wait_sec": 0.0,
+  "min_checks_before_flood": null
+ },
+ "rate_plan_flood": {
+  "daily_limit_per_account": 12,
+  "delay_sec_per_account": 7200.0,
+  "derived_from": "probe",
+  "estimated_checks_per_day": 12,
+  "estimated_full_scan_days": 3206.2,
+  "flood_stop_triggered": true,
+  "max_flood_wait_sec": 90000.0,
+  "min_checks_before_flood": 12
+ },
+ "sitemap_latin": [],
+ "sitemap_xml": [],
+ "slug": {
+  "  Nodira  ": [
+   "Nodira",
+   "nodira",
+   "Nodira"
+  ],
+  "%D0%90%D0%B1%D0%B4%D1%83%D0%BB%D0%BB%D0%B0/": [
+   "Абдулла",
+   "абдулла",
+   "%d0%90%d0%b1%d0%b4%d1%83%d0%bb%d0%bb%d0%b0/"
+  ],
+  "ali-valiyev.": [
+   "ali-valiyev",
+   "ali-valiyev",
+   "Ali Valiyev."
+  ]
+ },
+ "tme_free": {
+  "error": null,
+  "http_status": 200,
+  "og_title": null,
+  "page_extra": null,
+  "page_title": null,
+  "status": "maybe_free",
+  "username": "freeone"
+ },
+ "tme_missing": {
+  "error": "http_404",
+  "http_status": 404,
+  "og_title": null,
+  "page_extra": null,
+  "page_title": null,
+  "status": "error",
+  "username": "gone"
+ },
+ "tme_taken": {
+  "error": null,
+  "http_status": 200,
+  "og_title": null,
+  "page_extra": "@taken",
+  "page_title": null,
+  "status": "maybe_free",
+  "username": "taken"
+ },
+ "usernames": {
+  "1abcd": false,
+  "Nope!": false,
+  "a_b_c_d_e": true,
+  "ab_cd": true,
+  "abcde": true,
+  "abcdefghijklmnopqrstuvwxyz012345": true
+ },
+ "words": {
+  "   ": [],
+  "Salom": [
+   "salom"
+  ],
+  "Xayr-xo'sh": [
+   "xayrxosh"
+  ],
+  "ab": [],
+  "bo‘sh": [],
+  "o'g'il": [],
+  "toshkent_2026": [
+   "toshkent_2026"
+  ],
+  "Ўзбек": []
+ }
+}
