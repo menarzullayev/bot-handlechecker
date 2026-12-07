@@ -3,7 +3,7 @@ name = "handlechecker"
 version = "0.1.0"
 description = "O'zbekcha so'zlardan Telegram username band/bo'sh tekshiruv"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 dependencies = [
     "uzbek-text-tools>=0.1.0",
     "huggingface_hub>=2.5.0",
