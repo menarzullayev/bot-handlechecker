@@ -11,7 +11,6 @@ import asyncio
 import importlib
 import re
 import time
-from pathlib import Path
 
 # Mahsulot: ovozlar ro'yxati / Excel / PDF / tekshiruv (norasmiy yordamchi)
 CHANNEL_GROUP = [
@@ -173,9 +172,7 @@ CANDIDATES = list(dict.fromkeys(CHANNEL_GROUP + BOTS))
 PER_ACCT_DELAY = float(__import__("os").environ.get("VIP_DELAY", "2.5"))
 COOLDOWN_PAD = 3
 _SLOTS_ENV = __import__("os").environ.get("VIP_SLOTS", "").strip()
-ALLOW_SLOTS = (
-    {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
-)
+ALLOW_SLOTS = {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
 
 
 def brand_score(u: str) -> tuple[int, str]:
@@ -203,13 +200,9 @@ def brand_score(u: str) -> tuple[int, str]:
         score += 50
     if "ovoz" in u:
         score += 20
-    if any(
-        x in u for x in ("list", "fayl", "file", "excel", "pdf", "royxat", "tekshir")
-    ):
+    if any(x in u for x in ("list", "fayl", "file", "excel", "pdf", "royxat", "tekshir")):
         score += 15
-    if re.fullmatch(
-        r"ovoz(list|fayl|file|royxat|excel|pdf|tekshir)(_uz|_app|_pro|_plus)?", u
-    ):
+    if re.fullmatch(r"ovoz(list|fayl|file|royxat|excel|pdf|tekshir)(_uz|_app|_pro|_plus)?", u):
         score += 25
     if u.endswith("_uz") or u.endswith("uz"):
         score += 8

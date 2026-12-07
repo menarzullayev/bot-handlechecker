@@ -12,17 +12,53 @@ from pathlib import Path
 
 CANDIDATES = [
     # ── O'zbekcha ohang (2-turda eng yaxshi ishlagan: ~58% bo'sh) ─────────
-    "Soyagram", "Soyaline", "Tungram", "Tunline", "Pardagram", "Pardaline",
-    "Sirline", "Sirsync", "Izgram", "Izline", "Kechagram", "Kechaline",
-    "Shabboda", "Afsungram", "Pinhongram", "Gumongram", "Sehrgram",
-    "Ravongram", "Osmongram", "Bulutgram",
+    "Soyagram",
+    "Soyaline",
+    "Tungram",
+    "Tunline",
+    "Pardagram",
+    "Pardaline",
+    "Sirline",
+    "Sirsync",
+    "Izgram",
+    "Izline",
+    "Kechagram",
+    "Kechaline",
+    "Shabboda",
+    "Afsungram",
+    "Pinhongram",
+    "Gumongram",
+    "Sehrgram",
+    "Ravongram",
+    "Osmongram",
+    "Bulutgram",
     # ── Muqobil qo'shimcha + o'ylab topilgan (2-turda ~31%) ────────────────
-    "Hushdrop", "Veilsync", "Duskify", "Nightdrop", "Mistify", "Fadesync",
-    "Hushvale", "Duskvale", "Veilpoint", "Nightpoint", "Coversync",
-    "Shadowsync", "Ghostline", "Wispsync", "Hazeline",
+    "Hushdrop",
+    "Veilsync",
+    "Duskify",
+    "Nightdrop",
+    "Mistify",
+    "Fadesync",
+    "Hushvale",
+    "Duskvale",
+    "Veilpoint",
+    "Nightpoint",
+    "Coversync",
+    "Shadowsync",
+    "Ghostline",
+    "Wispsync",
+    "Hazeline",
     # ── Mustaqil o'ylab topilgan brend so'zlari ────────────────────────────
-    "Kelvira", "Sarnoth", "Miloque", "Zenvoth", "Halvern", "Doreth",
-    "Varyth", "Ilmara", "Kestlin", "Norvael",
+    "Kelvira",
+    "Sarnoth",
+    "Miloque",
+    "Zenvoth",
+    "Halvern",
+    "Doreth",
+    "Varyth",
+    "Ilmara",
+    "Kestlin",
+    "Norvael",
 ]
 
 assert len(CANDIDATES) == 45, f"45 ta kerak, {len(CANDIDATES)} ta bor"
@@ -84,7 +120,12 @@ async def main() -> None:
                     await asyncio.sleep(wait + 1)
                     result = await _check_one(client, username)
                 else:
-                    result = {"username": username, "available": None, "ms": 0, "error": str(e)[:60]}
+                    result = {
+                        "username": username,
+                        "available": None,
+                        "ms": 0,
+                        "error": str(e)[:60],
+                    }
 
             if result["available"] is True:
                 icon = "✅"

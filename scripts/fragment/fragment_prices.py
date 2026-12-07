@@ -9,6 +9,7 @@ Fragment sahifasi (fragment.com/username/X) narxни server HTML'ida beradi:
 Input: username ro'yxati (har qatorda bittadan, @ bilan yoki holda).
 Rate-limit: har so'rovdan keyin pauza (Fragment bloklab qo'ymasin).
 """
+
 from __future__ import annotations
 
 import re
@@ -21,9 +22,9 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 
 _TON = re.compile(r'js-bid_value"[^>]*>([0-9,]+(?:\.[0-9]+)?)')
 _USD = re.compile(r'js-bid_usd_value"[^>]*>([0-9,]+(?:\.[0-9]+)?)')
-_SALE = re.compile(r'\b(on sale|for sale|Buy now)\b', re.I)
-_AUCTION = re.compile(r'(Minimum bid|Place bid|highest bid|Ends in)', re.I)
-_TAKEN = re.compile(r'(already claimed|make an offer)', re.I)
+_SALE = re.compile(r"\b(on sale|for sale|Buy now)\b", re.I)
+_AUCTION = re.compile(r"(Minimum bid|Place bid|highest bid|Ends in)", re.I)
+_TAKEN = re.compile(r"(already claimed|make an offer)", re.I)
 
 
 def fetch(username: str) -> dict:
@@ -38,7 +39,7 @@ def fetch(username: str) -> dict:
     ton = _TON.search(html)
     usd = _USD.search(html)
     if _SALE.search(html):
-        status = "SOTUVDA"       # sotib olsa bo'ladi (fixed/auction)
+        status = "SOTUVDA"  # sotib olsa bo'ladi (fixed/auction)
     elif _AUCTION.search(html):
         status = "auksion-floor"  # minimal bid bilan boshlab olsa bo'ladi
     elif _TAKEN.search(html):
@@ -46,7 +47,8 @@ def fetch(username: str) -> dict:
     else:
         status = "?"
     return {
-        "u": u, "status": status,
+        "u": u,
+        "status": status,
         "ton": float(ton.group(1).replace(",", "")) if ton else None,
         "usd": float(usd.group(1).replace(",", "")) if usd else None,
         "err": None,
@@ -62,10 +64,13 @@ def main() -> None:
         r = fetch(u)
         rows.append(r)
         mark = "💰" if (r["usd"] and r["usd"] > 20) else "  "
-        print(f"  {mark} @{r['u']:12} {r['status']:14} "
-              f"{(str(r['ton'])+' TON') if r['ton'] else '—':>12} "
-              f"{('~$'+str(r['usd'])) if r['usd'] else ''}"
-              f"{('  ['+r['err']+']') if r['err'] else ''}", flush=True)
+        print(
+            f"  {mark} @{r['u']:12} {r['status']:14} "
+            f"{(str(r['ton']) + ' TON') if r['ton'] else '—':>12} "
+            f"{('~$' + str(r['usd'])) if r['usd'] else ''}"
+            f"{('  [' + r['err'] + ']') if r['err'] else ''}",
+            flush=True,
+        )
         if i % 25 == 0:
             print(f"     … {i}/{len(names)}", flush=True)
         time.sleep(DELAY)
@@ -82,6 +87,7 @@ def main() -> None:
     from pathlib import Path
 
     from handlechecker.config import PROJECT_ROOT
+
     results_dir = PROJECT_ROOT / "results"
     results_dir.mkdir(exist_ok=True)
     out = str(results_dir / (Path(path).stem + "_prices.csv"))

@@ -28,8 +28,14 @@ def serve(handler, scenario):
         seen = []
 
         async def record(request):
-            seen.append({"method": request.method, "path": request.path_qs, "headers": dict(request.headers),
-                         "body": (await request.read()).decode()})
+            seen.append(
+                {
+                    "method": request.method,
+                    "path": request.path_qs,
+                    "headers": dict(request.headers),
+                    "body": (await request.read()).decode(),
+                }
+            )
             return await handler(request)
 
         app = web.Application()
@@ -45,7 +51,9 @@ def serve(handler, scenario):
 
 
 def client(**kwargs):
-    return client_lib.AsyncClient(timeout=kwargs.pop("timeout", 5.0), follow_redirects=True, **kwargs)
+    return client_lib.AsyncClient(
+        timeout=kwargs.pop("timeout", 5.0), follow_redirects=True, **kwargs
+    )
 
 
 TAKEN = '<div class="tgme_page_title"><span dir="auto">Someone</span></div>'
@@ -79,7 +87,11 @@ def test_tme_server_error_is_retried(monkeypatch):
             return await tme.fetch_tme_status(c, "damin", retries=3)
 
     result, seen = serve(handler, scenario)
-    assert (result.status, result.error, result.http_status) == (tme.TmeStatus.ERROR, "http_500", 500)
+    assert (result.status, result.error, result.http_status) == (
+        tme.TmeStatus.ERROR,
+        "http_500",
+        500,
+    )
     assert len(seen) == 3
 
 
@@ -118,14 +130,18 @@ def test_tme_timeout_becomes_error_result(monkeypatch):
     assert "Timeout" in result.error
 
 
-ROW = ('<tr class="tm-row-selectable"><span class="subdomain">damin</span>'
-       '<div class="table-cell-status-thin x">Sold</div><i class="icon-before icon-ton">104</i></tr>')
+ROW = (
+    '<tr class="tm-row-selectable"><span class="subdomain">damin</span>'
+    '<div class="table-cell-status-thin x">Sold</div><i class="icon-before icon-ton">104</i></tr>'
+)
 
 
 def test_fragment_bootstrap_cookie_and_search_form(monkeypatch):
     async def handler(request):
         if request.method == "GET":
-            response = web.Response(text='{"apiUrl":"\\/api?hash=abc123"}', content_type="text/html")
+            response = web.Response(
+                text='{"apiUrl":"\\/api?hash=abc123"}', content_type="text/html"
+            )
             response.set_cookie("stel_ssid", "cookie-1")
             return response
         # not application/json on purpose: the parser must not depend on the content type
@@ -135,11 +151,19 @@ def test_fragment_bootstrap_cookie_and_search_form(monkeypatch):
         monkeypatch.setattr(fragment, "FRAGMENT_BASE_URL", base)
         async with client() as c:
             session = await fragment.bootstrap_fragment_session(c)
-            return session.api_url, await fragment.fetch_fragment_status(c, "damin", session=session, retries=1), base
+            return (
+                session.api_url,
+                await fragment.fetch_fragment_status(c, "damin", session=session, retries=1),
+                base,
+            )
 
     (api_url, result, base), seen = serve(handler, scenario)
     assert api_url == f"{base}/api?hash=abc123"
-    assert (result.status, result.min_bid_ton, result.http_status) == (fragment.FragmentStatus.SOLD, "104", 200)
+    assert (result.status, result.min_bid_ton, result.http_status) == (
+        fragment.FragmentStatus.SOLD,
+        "104",
+        200,
+    )
     post = seen[1]
     assert post["method"] == "POST" and post["path"] == "/api?hash=abc123"
     assert post["headers"]["Content-Type"].startswith("application/x-www-form-urlencoded")
@@ -177,7 +201,11 @@ def test_fragment_username_page_headers_and_bad_json(monkeypatch):
             return await fragment.fetch_fragment_status(c, "damin", session=session, retries=1)
 
     result, seen = serve(handler, scenario)
-    assert (result.status, result.error, result.http_status) == (fragment.FragmentStatus.ERROR, "invalid_json", 200)
+    assert (result.status, result.error, result.http_status) == (
+        fragment.FragmentStatus.ERROR,
+        "invalid_json",
+        200,
+    )
     page = seen[1]
     assert page["path"] == "/username/damin"
     assert page["headers"]["X-Requested-With"] == "XMLHttpRequest"
@@ -218,7 +246,9 @@ def test_fragment_batch_uses_its_own_client(monkeypatch):
 def test_scrape_ismlarim_end_to_end(monkeypatch):
     async def handler(request):
         if request.path == "/sitemap-uz.xml":
-            return web.Response(text="<loc>https://ismlarim.uz/uz/name/ali</loc><loc>https://ismlarim.uz/uz/name/vali</loc>")
+            return web.Response(
+                text="<loc>https://ismlarim.uz/uz/name/ali</loc><loc>https://ismlarim.uz/uz/name/vali</loc>"
+            )
         if request.path == "/uz/name/vali":
             return web.Response(status=404, text="no")
         return web.Response(text='gender\\":\\"male\\" views\\":42', content_type="text/html")
@@ -229,7 +259,10 @@ def test_scrape_ismlarim_end_to_end(monkeypatch):
         return await ismlarim.scrape_ismlarim(delay_sec=0)
 
     names, seen = serve(handler, scenario)
-    assert [(n.slug, n.gender.value, n.views) for n in names] == [("ali", "male", 42), ("vali", "unknown", 0)]
+    assert [(n.slug, n.gender.value, n.views) for n in names] == [
+        ("ali", "male", 42),
+        ("vali", "unknown", 0),
+    ]
     assert all(s["headers"]["User-Agent"] == ismlarim.USER_AGENT for s in seen)
 
 
@@ -252,7 +285,9 @@ def test_scrape_ismlarim_sitemap_error_raises(monkeypatch):
 def test_scrape_ismlarcom_end_to_end(monkeypatch):
     async def handler(request):
         if request.path == "/sitemap.xml/names":
-            return web.Response(text="<loc>https://ismlar.com/name/Ali</loc><loc>https://ismlar.com/name/Vali</loc>")
+            return web.Response(
+                text="<loc>https://ismlar.com/name/Ali</loc><loc>https://ismlar.com/name/Vali</loc>"
+            )
         if request.path == "/top100":
             return web.Response(text='<a href="/name/Ali">Ali</a>')
         if request.path.startswith("/letter/"):

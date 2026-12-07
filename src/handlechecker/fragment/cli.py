@@ -132,7 +132,9 @@ def watch_main() -> None:
 
             print("Fragment skaner — live")
             print(f"{'=' * 50}")
-            print(f"Jarayon:   {_status_label(running=running, covered=covered, unique_total=unique_total)}")
+            print(
+                f"Jarayon:   {_status_label(running=running, covered=covered, unique_total=unique_total)}"
+            )
             print(f"Progress:  {covered:,} / {unique_total:,} unique  ({pct:.2f}%)")
             if dupes:
                 print(f"           JSONL qatorlar: {args.total:,}  (dublikat: {dupes:,})")

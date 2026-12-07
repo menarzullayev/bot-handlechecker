@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Har sessiyaga BITTA check_username probe — kim FloodWait'da, kim sog'lom."""
+
 from __future__ import annotations
 
 import asyncio
@@ -12,9 +13,14 @@ from handlechecker.telegram.session_store import load_sessions_with_slots
 async def probe(slot: int, sess: str, settings) -> tuple[int, str]:  # type: ignore[no-untyped-def]
     pyrogram = importlib.import_module("pyrogram")
     errors = importlib.import_module("pyrogram.errors")
-    c = pyrogram.Client(name=f"h{slot}", api_id=settings.telegram_api_id,
-                        api_hash=settings.telegram_api_hash, session_string=sess,
-                        in_memory=True, no_updates=True)
+    c = pyrogram.Client(
+        name=f"h{slot}",
+        api_id=settings.telegram_api_id,
+        api_hash=settings.telegram_api_hash,
+        session_string=sess,
+        in_memory=True,
+        no_updates=True,
+    )
     try:
         async with c:
             me = await c.get_me()
@@ -23,9 +29,15 @@ async def probe(slot: int, sess: str, settings) -> tuple[int, str]:  # type: ign
                 return slot, f"🟢 SOG'LOM  @{me.username or me.first_name}"
             except errors.FloodWait as e:
                 w = getattr(e, "value", 0)
-                return slot, f"⏳ FLOODWAIT {w}s ({w/3600:.1f} soat)  @{me.username or me.first_name}"
+                return (
+                    slot,
+                    f"⏳ FLOODWAIT {w}s ({w / 3600:.1f} soat)  @{me.username or me.first_name}",
+                )
             except Exception as e:  # noqa: BLE001
-                return slot, f"🟢 SOG'LOM (probe: {type(e).__name__})  @{me.username or me.first_name}"
+                return (
+                    slot,
+                    f"🟢 SOG'LOM (probe: {type(e).__name__})  @{me.username or me.first_name}",
+                )
     except Exception as e:  # noqa: BLE001
         return slot, f"❌ ULANMADI: {type(e).__name__}: {str(e)[:40]}"
 

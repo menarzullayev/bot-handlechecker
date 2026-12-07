@@ -147,18 +147,14 @@ CANDIDATES = list(dict.fromkeys(CHANNEL_GROUP + BOTS))
 PER_ACCT_DELAY = float(__import__("os").environ.get("VIP_DELAY", "2.5"))
 COOLDOWN_PAD = 3
 _SLOTS_ENV = __import__("os").environ.get("VIP_SLOTS", "").strip()
-ALLOW_SLOTS = (
-    {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
-)
+ALLOW_SLOTS = {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
 
 
 def brand_score(u: str) -> tuple[int, str]:
     score = 0
     kind = "bot" if u.endswith("bot") else "channel_group"
     cores = tuple(CORE)
-    bare = (
-        u.replace("_uz", "").replace("_app", "").replace("_bot", "").replace("bot", "")
-    )
+    bare = u.replace("_uz", "").replace("_app", "").replace("_bot", "").replace("bot", "")
     if bare in cores:
         score += 100
     if any(bare.startswith(c) or c.startswith(bare) for c in cores if len(c) >= 5):

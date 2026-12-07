@@ -6,17 +6,18 @@ import asyncio
 import json
 import time
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
+from typing import Any
 
 from handlechecker.fragment.cache import DEFAULT_DB_PATH, FragmentCache
 from handlechecker.fragment.scrape import (
     FRAGMENT_HTTP_TIMEOUT,
+    USER_AGENT,
+    WORKER_TIMEOUT_SEC,
     FragmentApiSession,
     FragmentResult,
     FragmentStatus,
-    USER_AGENT,
-    WORKER_TIMEOUT_SEC,
     bootstrap_fragment_session,
     fetch_fragment_status,
 )
@@ -34,8 +35,8 @@ DEFAULT_BATCH_SIZE = 100
 BATCH_TIMEOUT_SEC = 90.0
 
 
-def _load_candidates(path: Path) -> list[dict]:
-    rows: list[dict] = []
+def _load_candidates(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     with path.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -107,7 +108,7 @@ async def _worker(
                 task.cancel()
                 try:
                     await task
-                except (asyncio.CancelledError, Exception):
+                except asyncio.CancelledError, Exception:
                     pass
                 result = FragmentResult(
                     username=username,
@@ -219,7 +220,9 @@ def _write_progress(
         "batch_timeouts": batch_timeouts,
         "api": "searchAuctions",
     }
-    PROGRESS_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    PROGRESS_PATH.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 async def run_fragment_filter(
@@ -231,7 +234,7 @@ async def run_fragment_filter(
     limit: int | None = None,
     resume: bool = True,
     batch_size: int = DEFAULT_BATCH_SIZE,
-) -> dict:
+) -> dict[str, Any]:
     source = source or CANDIDATES_PATH
     unlisted_dest = unlisted_dest or UNLISTED_PATH
     filtered_dest = filtered_dest or FILTERED_PATH
@@ -281,9 +284,9 @@ async def run_fragment_filter(
     cache2 = FragmentCache()
     status_counter: Counter[str] = Counter()
     filtered_by_status: Counter[str] = Counter()
-    unlisted_rows: list[dict] = []
-    filtered_rows: list[dict] = []
-    error_rows: list[dict] = []
+    unlisted_rows: list[dict[str, Any]] = []
+    filtered_rows: list[dict[str, Any]] = []
+    error_rows: list[dict[str, Any]] = []
 
     for row in candidates:
         u = row["username"]
@@ -340,5 +343,7 @@ async def run_fragment_filter(
         "cache_db": str(DEFAULT_DB_PATH),
     }
     STATS_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    PROGRESS_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    PROGRESS_PATH.write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return stats

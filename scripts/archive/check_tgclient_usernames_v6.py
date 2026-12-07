@@ -9,18 +9,18 @@ import time
 from pathlib import Path
 
 CANDIDATES = [
-    "Cryptgram",   # crypt — yashirin dafn xonasi, "cryptography" bilan assotsiatsiya
+    "Cryptgram",  # crypt — yashirin dafn xonasi, "cryptography" bilan assotsiatsiya
     "Shroudgram",  # shroud — yashiruvchi parda
-    "Wardgram",    # ward — himoya/qo'riqlash
-    "Lairgram",    # lair — shaxsiy yashirin makon
-    "Guisegram",   # guise — niqob/qiyofa
-    "Murkgram",    # murk — qorong'ilik/xiralik
-    "Gloamgram",   # gloam — alacakaranlik, kunning so'nishi
-    "Stowgram",    # stow — yashirib qo'ymoq
-    "Covegram",    # cove — xilvat qo'ltiq
-    "Nestgram",    # nest — xavfsiz uy/in
+    "Wardgram",  # ward — himoya/qo'riqlash
+    "Lairgram",  # lair — shaxsiy yashirin makon
+    "Guisegram",  # guise — niqob/qiyofa
+    "Murkgram",  # murk — qorong'ilik/xiralik
+    "Gloamgram",  # gloam — alacakaranlik, kunning so'nishi
+    "Stowgram",  # stow — yashirib qo'ymoq
+    "Covegram",  # cove — xilvat qo'ltiq
+    "Nestgram",  # nest — xavfsiz uy/in
     "Burrowgram",  # burrow — yer osti in
-    "Maskgram",    # mask — niqob
+    "Maskgram",  # mask — niqob
 ]
 
 assert len(CANDIDATES) == 12, f"12 ta kerak, {len(CANDIDATES)} ta bor"
@@ -82,7 +82,12 @@ async def main() -> None:
                     await asyncio.sleep(wait + 1)
                     result = await _check_one(client, username)
                 else:
-                    result = {"username": username, "available": None, "ms": 0, "error": str(e)[:60]}
+                    result = {
+                        "username": username,
+                        "available": None,
+                        "ms": 0,
+                        "error": str(e)[:60],
+                    }
 
             if result["available"] is True:
                 icon = "✅"

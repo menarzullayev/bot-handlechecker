@@ -45,7 +45,9 @@ def filter_main() -> None:
 def _running() -> bool:
     if shutil.which("pgrep") is None:
         return False
-    out = subprocess.run(["pgrep", "-f", "hc-filter-tme"], capture_output=True, text=True, check=False)
+    out = subprocess.run(
+        ["pgrep", "-f", "hc-filter-tme"], capture_output=True, text=True, check=False
+    )
     return bool(out.stdout.strip())
 
 

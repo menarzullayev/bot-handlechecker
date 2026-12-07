@@ -7,10 +7,11 @@ import json
 import time
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from handlechecker.http import AsyncClient
 from handlechecker.tme.cache import DEFAULT_DB_PATH, TmeCache
-from handlechecker.tme.scrape import TmeResult, TmeStatus, USER_AGENT, fetch_tme_status
+from handlechecker.tme.scrape import USER_AGENT, TmeResult, TmeStatus, fetch_tme_status
 from handlechecker.words.fetch import DEFAULT_DATA_DIR
 
 DEFAULT_SOURCE = DEFAULT_DATA_DIR / "processed" / "fragment_unlisted_partial.jsonl"
@@ -19,8 +20,8 @@ TAKEN_PATH = DEFAULT_DATA_DIR / "processed" / "tme_taken.jsonl"
 STATS_PATH = DEFAULT_DATA_DIR / "processed" / "tme_filter.stats.json"
 
 
-def _load_rows(path: Path) -> list[dict]:
-    rows: list[dict] = []
+def _load_rows(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     with path.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -84,7 +85,7 @@ async def run_tme_filter(
     workers: int = 32,
     limit: int | None = None,
     resume: bool = True,
-) -> dict:
+) -> dict[str, Any]:
     source = source or DEFAULT_SOURCE
     maybe_free_dest = maybe_free_dest or MAYBE_FREE_PATH
     taken_dest = taken_dest or TAKEN_PATH
@@ -113,7 +114,9 @@ async def run_tme_filter(
         follow_redirects=True,
         max_connections=workers + 4,
     ) as client:
-        tasks = [asyncio.create_task(_worker(work_queue, client, write_queue)) for _ in range(workers)]
+        tasks = [
+            asyncio.create_task(_worker(work_queue, client, write_queue)) for _ in range(workers)
+        ]
         await work_queue.join()
         await asyncio.gather(*tasks)
         await write_queue.put(None)
@@ -125,9 +128,9 @@ async def run_tme_filter(
     by_username = {row["username"]: row for row in rows}
     cache2 = TmeCache()
     status_counter: Counter[str] = Counter()
-    maybe_free_rows: list[dict] = []
-    taken_rows: list[dict] = []
-    error_rows: list[dict] = []
+    maybe_free_rows: list[dict[str, Any]] = []
+    taken_rows: list[dict[str, Any]] = []
+    error_rows: list[dict[str, Any]] = []
 
     for username, row in by_username.items():
         result = cache2.get(username)

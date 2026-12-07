@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import contextlib
 import getpass
 import importlib
@@ -16,9 +15,7 @@ def _pyrogram() -> Any:
     try:
         return importlib.import_module("pyrogram")
     except ImportError as exc:
-        raise RuntimeError(
-            "kurigram/pyrogram o'rnatilmagan: pip install -e '.[telegram]'"
-        ) from exc
+        raise RuntimeError("kurigram/pyrogram o'rnatilmagan: pip install -e '.[telegram]'") from exc
 
 
 def _errors() -> Any:
@@ -63,9 +60,7 @@ async def login_qr(*, slot: int | None = None, password: str | None = None) -> d
     client = _make_client(f"hc_auth_qr_{chosen}")
 
     print(
-        "📷 QR login\n"
-        "   Telegram → Settings → Devices → Link Desktop Device\n"
-        f"   Slot: {chosen}\n"
+        f"📷 QR login\n   Telegram → Settings → Devices → Link Desktop Device\n   Slot: {chosen}\n"
     )
 
     await client.connect()
@@ -82,7 +77,7 @@ async def login_qr(*, slot: int | None = None, password: str | None = None) -> d
                 if signed:
                     me = signed
                     break
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 print("QR yangilanmoqda...")
                 await qr_login.recreate()
                 _print_qr(qr_login.url)

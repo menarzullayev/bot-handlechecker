@@ -8,7 +8,6 @@ from handlechecker.names.scrape_ismlarcom import (
     slug_key,
 )
 
-
 SITEMAP_SNIPPET = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ismlar.com/name/Muhammad</loc></url>
@@ -45,10 +44,10 @@ def test_parse_sitemap_latin_slugs():
 
 
 def test_parse_name_links():
-    html = '''
+    html = """
     <a href="https://ismlar.com/name/Zubayr">Z</a>
     <a href="https://ismlar.com/name/Muhammad">M</a>
-    '''
+    """
     assert parse_name_links(html) == ["Zubayr", "Muhammad"]
 
 

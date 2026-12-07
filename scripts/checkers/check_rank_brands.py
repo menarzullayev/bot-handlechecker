@@ -49,9 +49,7 @@ TLDS = (".uz", ".com", ".io", ".dev", ".app")
 PER_ACCT_DELAY = float(__import__("os").environ.get("VIP_DELAY", "1.6"))
 COOLDOWN_PAD = 3
 _SLOTS_ENV = __import__("os").environ.get("VIP_SLOTS", "").strip()
-ALLOW_SLOTS = (
-    {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
-)
+ALLOW_SLOTS = {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
 CTX = ssl.create_default_context()
 
 
@@ -161,9 +159,7 @@ async def main() -> None:
                 continue
             st = await tg_check(acct["client"], u)
             if st.startswith("FLOOD:"):
-                acct["ready_at"] = (
-                    time.monotonic() + int(st.split(":")[1]) + COOLDOWN_PAD
-                )
+                acct["ready_at"] = time.monotonic() + int(st.split(":")[1]) + COOLDOWN_PAD
                 continue
             acct["ready_at"] = time.monotonic() + PER_ACCT_DELAY
             tg_results[u] = st
@@ -207,11 +203,7 @@ async def main() -> None:
         tier = (
             "A"
             if tg["main"] == "FREE" and tg["coin"] == "FREE"
-            else (
-                "B"
-                if tg["main"] in ("FREE", "FRAGMENT") and tg["coin"] == "FREE"
-                else "C"
-            )
+            else ("B" if tg["main"] in ("FREE", "FRAGMENT") and tg["coin"] == "FREE" else "C")
         )
         report.append(
             {
@@ -246,9 +238,7 @@ async def main() -> None:
     print(f"\nTIER B: {sum(1 for r in report if r['tier'] == 'B')}")
     for r in report:
         if r["tier"] == "B":
-            print(
-                f"  ○ {r['brand']:12s} @{r['slug']}={r['telegram']['main']} coin=FREE"
-            )
+            print(f"  ○ {r['brand']:12s} @{r['slug']}={r['telegram']['main']} coin=FREE")
 
     print(f"\nTIER C (zaif): {sum(1 for r in report if r['tier'] == 'C')}")
     for r in report:

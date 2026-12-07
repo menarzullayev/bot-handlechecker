@@ -2,7 +2,6 @@
 
 from handlechecker.names.scrape import parse_name_page, parse_sitemap_xml, slug_to_display
 
-
 SITEMAP_SNIPPET = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ismlarim.uz/uz/name/muhammad</loc></url>
@@ -11,12 +10,12 @@ SITEMAP_SNIPPET = """<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 """
 
-PAGE_SNIPPET = r'''
+PAGE_SNIPPET = r"""
 "name\":\"Muhammad / Muxammad\"
 "slug\":\"muhammad\"
 "gender\":\"male\"
 "views\":1925
-'''
+"""
 
 
 def test_parse_sitemap_xml():
