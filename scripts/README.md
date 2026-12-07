@@ -16,7 +16,6 @@ uv run python scripts/<toifa>/<skript>.py
 | **session/** | `session_health.py` (FloodWait tekshiruv), `session_owned_count.py` (ega kanal/guruh soni). |
 | **tools/** | `fetch_emoji_packs.py` — emoji packlarни yuklash. |
 | **monitors/** | Fon kuzatuv skriptlari (`.sh`). |
-| **archive/** | Eski, bir martalik skriptlar (tgclient/guardbot/news/randombot/rng checkerlar, story-bot probelari). Qayta ishlatilmaydi. |
 
 ## Chiqish joylari (loyiha ildizida, scripts/ EMAS)
 
