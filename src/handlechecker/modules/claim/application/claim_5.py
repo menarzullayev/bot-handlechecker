@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+from typing import Any
 
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
@@ -34,7 +35,7 @@ POST = (
 GAP = 8  # akkauntlar orasidagi pauza
 
 
-async def flood_retry(factory, label, errors):  # type: ignore[no-untyped-def]
+async def flood_retry(factory: Any, label: str, errors: Any) -> Any:
     while True:
         try:
             return await factory()
@@ -63,29 +64,31 @@ async def main() -> None:
         async with c:
             me = await c.get_me()
             try:
-                free = await flood_retry(lambda: c.check_username("me", u), f"check @{u}", errors)
+                free = await flood_retry(lambda: c.check_username("me", u), f"check @{u}", errors)  # noqa: B023 - B023 closure is awaited within the same loop iteration
                 if not free:
                     taken.append(u)
                     print(f"  🔴 slot {slot} @{me.username}: @{u} endi band", flush=True)
                 else:
                     ch = await flood_retry(
-                        lambda: c.create_channel(f"@{u} sotiladi", description=DESC),
+                        lambda: c.create_channel(f"@{u} sotiladi", description=DESC),  # noqa: B023 - B023 closure is awaited within the same loop iteration
                         f"create @{u}",
                         errors,
                     )
                     await asyncio.sleep(2)
-                    await flood_retry(lambda: c.set_chat_username(ch.id, u), f"un @{u}", errors)
+                    await flood_retry(lambda: c.set_chat_username(ch.id, u), f"un @{u}", errors)  # noqa: B023 - B023 closure is awaited within the same loop iteration
                     await asyncio.sleep(1.5)
                     msg = await flood_retry(
-                        lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors
+                        lambda: c.send_message(ch.id, POST.format(u=u)),  # noqa: B023 - B023 closure is awaited within the same loop iteration
+                        f"post @{u}",
+                        errors,
                     )
-                    try:
+                    try:  # noqa: SIM105 - SIM105 best-effort step: the error is ignored on purpose
                         await c.pin_chat_message(ch.id, msg.id, disable_notification=True)
-                    except Exception:  # noqa: BLE001
+                    except Exception:  # noqa: S110 - S110 best-effort step: the error is ignored on purpose
                         pass
                     done.append((slot, me.username, u))
                     print(f"  ✅ slot {slot} @{me.username}: @{u}  https://t.me/{u}", flush=True)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 failed.append((slot, u, type(e).__name__))
                 print(f"  ❌ slot {slot}: @{u}  {type(e).__name__}: {str(e)[:45]}", flush=True)
         await asyncio.sleep(GAP)

@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+from typing import Any
 
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
 
 
-async def audit(slot: int, sess: str, settings) -> dict:  # type: ignore[no-untyped-def]
+async def audit(slot: int, sess: str, settings: Any) -> dict[str, Any]:
     pyrogram = importlib.import_module("pyrogram")
     enums = importlib.import_module("pyrogram.enums")
     c = pyrogram.Client(
@@ -62,7 +63,7 @@ async def main() -> None:
     for slot, sess in load_sessions_with_slots():
         try:
             r = await audit(slot, sess, settings)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             r = {"slot": slot, "user": "?", "error": type(e).__name__ + ": " + str(e)[:50]}
         rows.append(r)
         print(r)

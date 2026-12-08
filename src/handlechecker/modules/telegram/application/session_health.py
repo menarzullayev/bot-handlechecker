@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+from typing import Any
 
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
 
 
-async def probe(slot: int, sess: str, settings) -> tuple[int, str]:  # type: ignore[no-untyped-def]
+async def probe(slot: int, sess: str, settings: Any) -> tuple[int, str]:
     pyrogram = importlib.import_module("pyrogram")
     errors = importlib.import_module("pyrogram.errors")
     c = pyrogram.Client(
@@ -33,12 +34,12 @@ async def probe(slot: int, sess: str, settings) -> tuple[int, str]:  # type: ign
                     slot,
                     f"⏳ FLOODWAIT {w}s ({w / 3600:.1f} soat)  @{me.username or me.first_name}",
                 )
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 return (
                     slot,
                     f"🟢 SOG'LOM (probe: {type(e).__name__})  @{me.username or me.first_name}",
                 )
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return slot, f"❌ ULANMADI: {type(e).__name__}: {str(e)[:40]}"
 
 

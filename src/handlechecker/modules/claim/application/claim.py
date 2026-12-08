@@ -150,7 +150,7 @@ async def run_claims(
         return client
 
     already_claimed: set[str] = set()
-    if results_path.is_file():  # noqa: ASYNC240 - one-shot command-line run
+    if results_path.is_file():  # noqa: ASYNC240 - ASYNC240 one-shot operator script; blocking read is intended
         for line in results_path.read_text(encoding="utf-8").splitlines():  # noqa: ASYNC240
             if not line.strip():
                 continue

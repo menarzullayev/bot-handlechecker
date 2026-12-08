@@ -6,12 +6,10 @@ never made: only the helpers that are pure functions of their input are recorded
 
 from __future__ import annotations
 
-import importlib.util
-from pathlib import Path
+import importlib
 from types import ModuleType
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
 USERNAMES = [
     "ovozlist_bot",
     "tezkino",
@@ -23,23 +21,17 @@ USERNAMES = [
 NAMES_IN = ["Solvion", "KEP", "Robo", "Rankova Exchange", "Ovoz"]
 
 
-def _load(relative: str) -> ModuleType:
-    path = ROOT / relative
-    spec = importlib.util.spec_from_file_location(path.stem, path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def _load(dotted: str) -> ModuleType:
+    return importlib.import_module(dotted)
 
 
 def capture() -> dict[str, Any]:
-    inv = _load("scripts/checkers/check_invented_brands.py")
-    rank = _load("scripts/checkers/check_rank_brands.py")
-    rankwant = _load("scripts/checkers/check_rankwant_handles.py")
-    ovoz = _load("scripts/checkers/check_ovoz_usernames.py")
-    tez = _load("scripts/checkers/check_tezkino_usernames.py")
-    plat = _load("scripts/checkers/check_platform_usernames.py")
+    inv = _load("handlechecker.modules.checkers.application.check_invented_brands")
+    rank = _load("handlechecker.modules.checkers.application.check_rank_brands")
+    rankwant = _load("handlechecker.modules.checkers.application.check_rankwant_handles")
+    ovoz = _load("handlechecker.modules.checkers.application.check_ovoz_usernames")
+    tez = _load("handlechecker.modules.checkers.application.check_tezkino_usernames")
+    plat = _load("handlechecker.modules.checkers.application.check_platform_usernames")
     return {
         "invented_slug": {n: inv.slug(n) for n in NAMES_IN},
         "invented_coin_slug": {n: inv.coin_slug(n) for n in NAMES_IN},
