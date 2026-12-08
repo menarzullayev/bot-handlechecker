@@ -54,7 +54,7 @@ def test_existing_sqlite3_cache_keeps_its_rows(
     assert con.execute("SELECT status, checked_at FROM fragment_checks").fetchall() == [
         ("unlisted", 1.5)
     ]
-    assert con.execute("SELECT version_num FROM alembic_version_checks").fetchone() == ("0001",)
+    assert con.execute("SELECT version_num FROM alembic_version").fetchone() == ("0001",)
     con.close()
     # The bot's own startup on the adopted file keeps reading the old row.
     assert FragmentCache(old).known_usernames() == {"abcde"}
@@ -74,3 +74,21 @@ def test_migration_round_trip_on_configured_engine(
     cache = FragmentCache(tmp_path / "round.sqlite")
     assert cache.total() == 0
     dbsync.reset_engines()
+
+
+def test_one_process_migrates_two_databases(
+    alembic_cfg: Config, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """env.py reads the URL on every run: the second database gets its own tables."""
+    first = tmp_path / "first.sqlite"
+    second = tmp_path / "second.sqlite"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{first}")
+    command.upgrade(alembic_cfg, "head")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{second}")
+    command.upgrade(alembic_cfg, "head")
+    dbsync.reset_engines()
+    for path in (first, second):
+        con = sqlite3.connect(path)
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        con.close()
+        assert {"fragment_checks", "mtproto_checks", "tme_checks"} <= tables, path

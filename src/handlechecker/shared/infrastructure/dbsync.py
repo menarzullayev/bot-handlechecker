@@ -127,7 +127,7 @@ def drop_all(tables: MetaData) -> None:
             async with _engine(url).begin() as conn:
                 # The migration version table goes too, or the next upgrade would be a no-op.
                 names = [
-                    "alembic_version_checks",
+                    "alembic_version",
                     *(t.name for t in reversed(tables.sorted_tables)),
                 ]
                 for name in names:

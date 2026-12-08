@@ -5,6 +5,7 @@ The URL is read on every run, not at import: one process can run migrations for 
 
 import asyncio
 import os
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import pool
@@ -14,12 +15,13 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from handlechecker.shared.infrastructure.dbsync import metadata
 
 _DEFAULT = "sqlite+aiosqlite:///data/cache/fragment_checks.sqlite"
-# Own version table: several projects can share one database; the default name would collide.
-VERSION_TABLE = "alembic_version_checks"
 
 
 def _url() -> str:
-    return os.environ.get("DATABASE_URL") or _DEFAULT
+    if os.environ.get("DATABASE_URL"):
+        return os.environ["DATABASE_URL"]
+    Path("data/cache").mkdir(parents=True, exist_ok=True)  # the default SQLite file's folder
+    return _DEFAULT
 
 
 def _render_batch(connection: Connection) -> None:
@@ -27,7 +29,6 @@ def _render_batch(connection: Connection) -> None:
         connection=connection,
         target_metadata=metadata,
         render_as_batch=connection.dialect.name == "sqlite",
-        version_table=VERSION_TABLE,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -46,7 +47,6 @@ if context.is_offline_mode():
         target_metadata=metadata,
         literal_binds=True,
         render_as_batch=_url().startswith("sqlite"),
-        version_table=VERSION_TABLE,
     )
     with context.begin_transaction():
         context.run_migrations()
