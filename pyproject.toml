@@ -225,3 +225,6 @@ DEP002 = [
 module = ["tests.*"]
 disallow_untyped_defs = false
 disallow_untyped_calls = false
+
+[tool.tg-standard]
+logging = "handlechecker.infrastructure.observability.logging_setup:configure_logging"
