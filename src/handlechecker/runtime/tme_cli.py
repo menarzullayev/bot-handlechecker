@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import json
 import shutil
-import sqlite3
 import subprocess
 import sys
 import time
@@ -15,11 +14,17 @@ from pathlib import Path
 from handlechecker.infrastructure.observability.cli import cli
 from handlechecker.infrastructure.observability.health import start_watch_health
 from handlechecker.modules.tme.application.filter import DEFAULT_SOURCE, STATS_PATH, run_tme_filter
-from handlechecker.modules.tme.infrastructure.cache import DEFAULT_DB_PATH
+from handlechecker.modules.tme.infrastructure.cache import DEFAULT_DB_PATH, TmeCache
 from handlechecker.shared.i18n import t
 
 
 @cli
+def snapshot(db: Path) -> tuple[int, list[tuple[str, int]]]:
+    """Checked count and status counts of the t.me cache, for the watch display."""
+    cache = TmeCache(db)
+    return cache.count_checked(), cache.status_counts()
+
+
 def filter_main() -> None:
     parser = argparse.ArgumentParser(description="t.me HTTP filtr (1-qavat)")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="Kirish JSONL")
@@ -81,12 +86,7 @@ def watch_main() -> None:
                 print("\033[2J\033[H", end="")
 
             now = time.time()
-            conn = sqlite3.connect(args.db)
-            checked = conn.execute("SELECT COUNT(*) FROM tme_checks").fetchone()[0]
-            rows = conn.execute(
-                "SELECT status, COUNT(*) FROM tme_checks GROUP BY status ORDER BY 2 DESC"
-            ).fetchall()
-            conn.close()
+            checked, rows = snapshot(Path(args.db))
 
             rate = 0.0
             eta_min = 0.0

@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import json
 import shutil
-import sqlite3
 import subprocess
 import sys
 import time
@@ -14,11 +13,15 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select, text
+
 from handlechecker.infrastructure.observability.cli import cli
 from handlechecker.infrastructure.observability.health import start_watch_health
 from handlechecker.modules.fragment.application.filter import run_fragment_filter
 from handlechecker.modules.fragment.infrastructure.cache import DEFAULT_DB_PATH as FRAGMENT_DB
+from handlechecker.modules.fragment.infrastructure.cache import fragment_checks
 from handlechecker.modules.mtproto.application.filter import run_mtproto_filter
+from handlechecker.modules.mtproto.infrastructure.cache import mtproto_checks
 from handlechecker.modules.names.application.pipeline import (
     CANDIDATES_PATH,
     ISMLARCOM_CANDIDATES_PATH,
@@ -42,7 +45,9 @@ from handlechecker.modules.names.infrastructure.scrape import scrape_ismlarim
 from handlechecker.modules.names.infrastructure.scrape_ismlarcom import scrape_ismlarcom
 from handlechecker.modules.tme.application.filter import run_tme_filter
 from handlechecker.modules.tme.infrastructure.cache import DEFAULT_DB_PATH as TME_DB
+from handlechecker.modules.tme.infrastructure.cache import tme_checks
 from handlechecker.modules.words.infrastructure.fetch import DEFAULT_DATA_DIR
+from handlechecker.shared.infrastructure import dbsync
 
 UNLISTED_PATH = DEFAULT_DATA_DIR / "processed" / "ismlarim_fragment_unlisted.jsonl"
 FILTERED_PATH = DEFAULT_DATA_DIR / "processed" / "ismlarim_fragment_filtered.jsonl"
@@ -102,14 +107,27 @@ def _check_running() -> bool:
     return bool(out.stdout.strip())
 
 
+_CHECK_TABLES = {
+    "fragment_checks": fragment_checks,
+    "mtproto_checks": mtproto_checks,
+    "tme_checks": tme_checks,
+}
+
+
+def _status_rows(db_path: Path, table: str) -> list[tuple[str, str]]:
+    tbl = _CHECK_TABLES.get(table)
+    if tbl is not None:
+        stmt: Any = select(tbl.c.username, tbl.c.status)
+    else:  # any other table name (a code constant at every call site)
+        stmt = text(f"SELECT username, status FROM {table}")  # noqa: S608  # code constant, not input
+    rows = dbsync.fetch(dbsync.url_for(db_path), stmt)
+    return [(str(u), str(s)) for u, s in rows]
+
+
 def _progress_for_usernames(
     usernames: set[str], db_path: Path, table: str
 ) -> tuple[int, Counter[str]]:
-    conn = sqlite3.connect(db_path)
-    try:
-        rows = conn.execute(f"SELECT username, status FROM {table}").fetchall()  # noqa: S608 - table name is a code constant, never user input
-    finally:
-        conn.close()
+    rows = _status_rows(db_path, table)
     hit = [(u, s) for u, s in rows if u in usernames]
     return len(hit), Counter(s for _, s in hit)
 
@@ -133,13 +151,11 @@ def watch_main(args: argparse.Namespace) -> None:
                 username_set, FRAGMENT_CACHE, "fragment_checks"
             )
             unlisted = frag_status.get("unlisted", 0)
-            conn = sqlite3.connect(FRAGMENT_CACHE)
             unlisted_names = {
                 u
-                for u, s in conn.execute("SELECT username, status FROM fragment_checks").fetchall()
+                for u, s in _status_rows(FRAGMENT_CACHE, "fragment_checks")
                 if u in username_set and s == "unlisted"
             }
-            conn.close()
             tme_done, tme_status = _progress_for_usernames(unlisted_names, TME_CACHE, "tme_checks")
 
             rate = 0.0

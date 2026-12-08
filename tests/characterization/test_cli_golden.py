@@ -27,8 +27,12 @@ def _flatten(data: dict[str, Any]) -> dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def actual() -> dict[str, Any]:
+    from handlechecker.shared.infrastructure import dbsync
+
     with tempfile.TemporaryDirectory() as tmp:
-        return _flatten(json.loads(json.dumps(capture(Path(tmp)), ensure_ascii=False)))
+        captured = capture(Path(tmp))
+        dbsync.reset_engines()  # Windows: the scenario databases must be closed before cleanup
+        return _flatten(json.loads(json.dumps(captured, ensure_ascii=False)))
 
 
 @pytest.mark.parametrize("case", sorted(_flatten(EXPECTED)))

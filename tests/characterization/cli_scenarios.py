@@ -10,10 +10,35 @@ import contextlib
 import importlib
 import io
 import re
-import sqlite3
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+from sqlalchemy import Column, String, Table
+from sqlalchemy.exc import DBAPIError
+
+from handlechecker.modules.fragment.infrastructure.cache import fragment_checks
+from handlechecker.shared.infrastructure import dbsync
+
+_NAMES = Table(
+    "names",
+    dbsync.metadata,
+    Column("username", String(255), primary_key=True, autoincrement=False),
+    Column("status", String(255)),
+)
+
+
+def _seed(path: Path, table: Table, rows: list[dict[str, Any]]) -> None:
+    """Fixture database through the same facade the code uses (no raw sqlite3)."""
+    url = dbsync.url_for(path)
+    dbsync.create_table(url, table)
+    dbsync.transaction(url, [_insert(table, r) for r in rows])
+
+
+def _insert(table: Table, row: dict[str, Any]) -> Callable[[str], Any]:
+    return lambda _dialect: table.insert().values(**row)
+
 
 # (label in golden.json, module now). Labels keep the pre-move names so the record stays comparable.
 HELP_MODULES = [
@@ -61,6 +86,10 @@ def _safe(fn: Any, *args: Any) -> Any:
     """Record the result, or the exception type: a changed error is a behaviour change too."""
     try:
         return fn(*args)
+    except DBAPIError:
+        # A database error is recorded under the sqlite name on every engine (PostgreSQL and MySQL
+        # raise ProgrammingError for a missing table, SQLite raises OperationalError).
+        return {"error": "OperationalError"}
     except Exception as e:  # characterization records any failure
         return {"error": type(e).__name__}
 
@@ -87,11 +116,8 @@ def fragment_helpers(tmp: Path) -> dict[str, Any]:
     lines = ['{"username": "abcde"}', '{"username": "fghij"}', '{"username": "abcde"}']
     jsonl.write_text("\n".join(lines) + "\n", encoding="utf-8")
     db = tmp / "fragment.sqlite"
-    conn = sqlite3.connect(db)
-    conn.execute("CREATE TABLE fragment_checks (username TEXT PRIMARY KEY)")
-    conn.execute("INSERT INTO fragment_checks VALUES ('abcde')")
-    conn.commit()
-    conn.close()
+    _seed(db, fragment_checks, [{"username": "abcde", "status": "unlisted", "checked_at": 0.0}])
+    dbsync.reset_engines()  # release the file before the scenario is read
     return {
         "load_target_set": _as_plain(_safe(frag._load_target_set, jsonl)),
         "count_covered": _safe(frag._count_covered, db, {"abcde", "zzzzz"}),
@@ -110,11 +136,11 @@ def names_helpers(tmp: Path) -> dict[str, Any]:
     src = tmp / "candidates.txt"
     src.write_text("abcde\nxyzuv\n", encoding="utf-8")
     db = tmp / "names.sqlite"
-    conn = sqlite3.connect(db)
-    conn.execute("CREATE TABLE names (username TEXT, status TEXT)")
-    conn.executemany("INSERT INTO names VALUES (?, ?)", [("abcde", "free"), ("xyzuv", "taken")])
-    conn.commit()
-    conn.close()
+    _seed(
+        db,
+        _NAMES,
+        [{"username": "abcde", "status": "free"}, {"username": "xyzuv", "status": "taken"}],
+    )
     return {
         "load_candidate_usernames": _safe(names._load_candidate_usernames, src),
         "progress_for_usernames": _as_plain(

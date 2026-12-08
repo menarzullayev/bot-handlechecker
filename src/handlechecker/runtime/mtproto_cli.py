@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import json
 import shutil
-import sqlite3
 import subprocess
 import sys
 import time
@@ -23,10 +22,16 @@ from handlechecker.modules.mtproto.application.filter import (
     run_mtproto_filter,
     run_mtproto_probe,
 )
-from handlechecker.modules.mtproto.infrastructure.cache import DEFAULT_DB_PATH
+from handlechecker.modules.mtproto.infrastructure.cache import DEFAULT_DB_PATH, MtprotoCache
 
 
 @cli
+def snapshot(db: Path) -> tuple[int, list[tuple[str, int]]]:
+    """Checked count and status counts of the MTProto cache, for the watch display."""
+    cache = MtprotoCache(db)
+    return cache.count(), cache.status_counts()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="MTProto account.checkUsername")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -111,12 +116,7 @@ def _watch(interval: float, db: Path, total: int) -> None:
                 print("\033[2J\033[H", end="")
 
             now = time.time()
-            conn = sqlite3.connect(db)
-            checked = conn.execute("SELECT COUNT(*) FROM mtproto_checks").fetchone()[0]
-            rows = conn.execute(
-                "SELECT status, COUNT(*) FROM mtproto_checks GROUP BY status ORDER BY 2 DESC"
-            ).fetchall()
-            conn.close()
+            checked, rows = snapshot(Path(db))
 
             rate = 0.0
             eta_min = 0.0
