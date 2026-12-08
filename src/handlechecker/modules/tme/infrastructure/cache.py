@@ -1,16 +1,32 @@
-"""t.me tekshiruv natijalari uchun SQLite cache."""
+"""t.me tekshiruv natijalari uchun cache (0008.45: SQLAlchemy, SQLite/PostgreSQL/MySQL)."""
 
 from __future__ import annotations
 
-import sqlite3
 import threading
 import time
 from pathlib import Path
 
+from sqlalchemy import Column, Float, Integer, String, Table, Text, func, select
+
 from handlechecker.modules.tme.infrastructure.scrape import TmeResult, TmeStatus
 from handlechecker.modules.words.infrastructure.fetch import DEFAULT_DATA_DIR
+from handlechecker.shared.infrastructure import dbsync
 
 DEFAULT_DB_PATH = DEFAULT_DATA_DIR / "cache" / "tme_checks.sqlite"
+
+_KEY = String(255).with_variant(Text(), "sqlite")
+tme_checks = Table(
+    "tme_checks",
+    dbsync.metadata,
+    Column("username", _KEY, primary_key=True, autoincrement=False),
+    Column("status", Text, nullable=False),
+    Column("og_title", Text),
+    Column("page_title", Text),
+    Column("page_extra", Text),
+    Column("http_status", Integer),
+    Column("error", Text),
+    Column("checked_at", Float, nullable=False),
+)
 
 
 class TmeCache:
@@ -18,42 +34,28 @@ class TmeCache:
         self.path = path or DEFAULT_DB_PATH
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
-        self._conn = sqlite3.connect(self.path, check_same_thread=False)
-        self._conn.execute("PRAGMA journal_mode=WAL")
-        self._conn.execute("PRAGMA synchronous=NORMAL")
-        self._init_schema()
-
-    def _init_schema(self) -> None:
-        self._conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS tme_checks (
-                username TEXT PRIMARY KEY,
-                status TEXT NOT NULL,
-                og_title TEXT,
-                page_title TEXT,
-                page_extra TEXT,
-                http_status INTEGER,
-                error TEXT,
-                checked_at REAL NOT NULL
-            )
-            """
-        )
-        self._conn.commit()
+        self._url = dbsync.url_for(self.path)
+        dbsync.create_table(self._url, tme_checks)
 
     def known_usernames(self) -> set[str]:
         with self._lock:
-            rows = self._conn.execute("SELECT username FROM tme_checks").fetchall()
+            rows = dbsync.fetch(self._url, select(tme_checks.c.username))
         return {row[0] for row in rows}
 
     def get(self, username: str) -> TmeResult | None:
         with self._lock:
-            row = self._conn.execute(
-                """
-                SELECT username, status, og_title, page_title, page_extra, http_status, error
-                FROM tme_checks WHERE username = ?
-                """,
-                (username,),
-            ).fetchone()
+            row = dbsync.fetch_one(
+                self._url,
+                select(
+                    tme_checks.c.username,
+                    tme_checks.c.status,
+                    tme_checks.c.og_title,
+                    tme_checks.c.page_title,
+                    tme_checks.c.page_extra,
+                    tme_checks.c.http_status,
+                    tme_checks.c.error,
+                ).where(tme_checks.c.username == username),
+            )
         if row is None:
             return None
         return TmeResult(
@@ -66,45 +68,46 @@ class TmeCache:
             error=row[6],
         )
 
+    def count_checked(self) -> int:
+        with self._lock:
+            row = dbsync.fetch_one(self._url, select(func.count()).select_from(tme_checks))
+        return int(row[0]) if row else 0
+
+    def status_counts(self) -> list[tuple[str, int]]:
+        with self._lock:
+            rows = dbsync.fetch(
+                self._url,
+                select(tme_checks.c.status, func.count())
+                .group_by(tme_checks.c.status)
+                .order_by(func.count().desc()),
+            )
+        return [(str(s), int(n)) for s, n in rows]
+
     def put_many(self, results: list[TmeResult]) -> None:
         if not results:
             return
         now = time.time()
+        rows = [
+            {
+                "username": r.username,
+                "status": r.status.value,
+                "og_title": r.og_title,
+                "page_title": r.page_title,
+                "page_extra": r.page_extra,
+                "http_status": r.http_status,
+                "error": r.error,
+                "checked_at": now,
+            }
+            for r in results
+        ]
         with self._lock:
-            self._conn.executemany(
-                """
-                INSERT INTO tme_checks (
-                    username, status, og_title, page_title,
-                    page_extra, http_status, error, checked_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(username) DO UPDATE SET
-                    status=excluded.status,
-                    og_title=excluded.og_title,
-                    page_title=excluded.page_title,
-                    page_extra=excluded.page_extra,
-                    http_status=excluded.http_status,
-                    error=excluded.error,
-                    checked_at=excluded.checked_at
-                """,
-                [
-                    (
-                        r.username,
-                        r.status.value,
-                        r.og_title,
-                        r.page_title,
-                        r.page_extra,
-                        r.http_status,
-                        r.error,
-                        now,
-                    )
-                    for r in results
-                ],
+            dbsync.transaction(
+                self._url,
+                [dbsync.upsert_builder(tme_checks, row, ("username",)) for row in rows],
             )
 
     def commit(self) -> None:
-        with self._lock:
-            self._conn.commit()
+        """Kept for callers; every write commits on its own."""
 
     def close(self) -> None:
-        with self._lock:
-            self._conn.close()
+        """Connections are pooled per URL; nothing to close per cache."""

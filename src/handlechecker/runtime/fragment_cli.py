@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import json
 import shutil
-import sqlite3
 import subprocess
 import sys
 import time
@@ -15,7 +14,7 @@ from pathlib import Path
 from handlechecker.infrastructure.observability.cli import cli
 from handlechecker.infrastructure.observability.health import start_watch_health
 from handlechecker.modules.fragment.application.filter import run_fragment_filter
-from handlechecker.modules.fragment.infrastructure.cache import DEFAULT_DB_PATH
+from handlechecker.modules.fragment.infrastructure.cache import DEFAULT_DB_PATH, FragmentCache
 from handlechecker.modules.words.application.pipeline import CANDIDATES_PATH
 
 TOTAL_CANDIDATES = 488_973
@@ -36,11 +35,7 @@ def _load_target_set(source: Path) -> tuple[int, int, set[str]]:
 
 
 def _count_covered(db_path: Path, targets: set[str]) -> int:
-    conn = sqlite3.connect(db_path)
-    try:
-        known = {row[0] for row in conn.execute("SELECT username FROM fragment_checks")}
-    finally:
-        conn.close()
+    known = FragmentCache(db_path).known_usernames()
     return len(known & targets)
 
 
@@ -69,15 +64,8 @@ def _scan_running() -> bool:
 
 
 def _read_progress(db_path: Path) -> tuple[int, list[tuple[str, int]]]:
-    conn = sqlite3.connect(db_path)
-    try:
-        total = conn.execute("SELECT COUNT(*) FROM fragment_checks").fetchone()[0]
-        rows = conn.execute(
-            "SELECT status, COUNT(*) FROM fragment_checks GROUP BY status ORDER BY 2 DESC"
-        ).fetchall()
-        return int(total), [(str(s), int(n)) for s, n in rows]
-    finally:
-        conn.close()
+    cache = FragmentCache(db_path)
+    return cache.total(), list(cache.count_by_status().items())
 
 
 @cli
