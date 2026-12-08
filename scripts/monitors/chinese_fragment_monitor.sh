@@ -2,6 +2,10 @@
 # Chinese Fragment kuzatuv: har 1000 milestone → log; qotib qolsa restart. Telegram YO'Q.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source "$(dirname "$0")/lib/heartbeat.sh"
+HC_PROCESS=chinese-fragment-monitor
+hc_ping "$HC_PROCESS" /start
+trap 'hc_ping "$HC_PROCESS" /fail' ERR
 
 LOG=data/processed/chinese_fragment.run.log
 MILESTONE_LOG=data/processed/chinese_fragment.milestones.log
@@ -49,6 +53,7 @@ last_progress_ts=$(date +%s)
 echo "[$(date -Is)] monitor start (step=${MILESTONE_STEP}, stall=${STALL_SEC}s, no-telegram)" >>"$MILESTONE_LOG"
 
 while true; do
+  hc_ping "$HC_PROCESS" ""
   read -r done total pct unlisted taken available errors <<<"$(count_stats)"
   now=$(date +%s)
 
