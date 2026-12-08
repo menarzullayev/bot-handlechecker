@@ -17,8 +17,8 @@ OUT = Path("/home/nsn/Telegram/guardbot/scratchpad/emoji_packs.json")
 
 
 async def main() -> None:
-    from handlechecker.config import get_settings
-    from handlechecker.telegram.session_store import load_sessions_with_slots
+    from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
+    from handlechecker.shared.infrastructure.config import get_settings
 
     pyrogram = importlib.import_module("pyrogram")
     raw = importlib.import_module("pyrogram.raw")

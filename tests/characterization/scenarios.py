@@ -10,18 +10,18 @@ from dataclasses import asdict, is_dataclass
 from enum import Enum
 from typing import Any
 
-from handlechecker.mtproto.filter import build_rate_plan
-from handlechecker.names.gram_candidates import validate_username
-from handlechecker.names.pipeline import clean_display_name
-from handlechecker.names.scrape import parse_sitemap_xml, slug_to_display
-from handlechecker.names.scrape_ismlarcom import (
+from handlechecker.modules.mtproto.application.filter import build_rate_plan
+from handlechecker.modules.names.application.pipeline import clean_display_name
+from handlechecker.modules.names.domain.gram_candidates import validate_username
+from handlechecker.modules.names.infrastructure.scrape import parse_sitemap_xml, slug_to_display
+from handlechecker.modules.names.infrastructure.scrape_ismlarcom import (
     normalize_slug,
     parse_name_links,
     parse_sitemap_latin_slugs,
     slug_key,
 )
-from handlechecker.tme.scrape import classify_tme_html
-from handlechecker.words.normalize import word_to_username_candidates
+from handlechecker.modules.tme.infrastructure.scrape import classify_tme_html
+from handlechecker.modules.words.domain.normalize import word_to_username_candidates
 
 WORDS = ["Salom", "o'g'il", "bo‘sh", "Xayr-xo'sh", "ab", "toshkent_2026", "   ", "Ўзбек"]
 USERNAMES = ["abcde", "ab_cd", "1abcd", "a_b_c_d_e", "abcdefghijklmnopqrstuvwxyz012345", "Nope!"]

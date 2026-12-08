@@ -8,26 +8,30 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+from typing import Any
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from handlechecker.fragment import filter as fragment_filter
-from handlechecker.fragment import scrape as fragment
-from handlechecker.names import scrape as ismlarim
-from handlechecker.names import scrape_ismlarcom as ismlarcom
-from handlechecker.tme import scrape as tme
+from handlechecker.modules.fragment.application import filter as fragment_filter
+from handlechecker.modules.fragment.infrastructure import scrape as fragment
+from handlechecker.modules.names.infrastructure import scrape as ismlarim
+from handlechecker.modules.names.infrastructure import scrape_ismlarcom as ismlarcom
+from handlechecker.modules.tme.infrastructure import scrape as tme
 
-client_lib = getattr(tme, "httpx", None) or importlib.import_module("handlechecker.http")
+client_lib = getattr(tme, "httpx", None) or importlib.import_module(
+    "handlechecker.shared.infrastructure.http"
+)
 
 
-def serve(handler, scenario):
+def serve(handler: Any, scenario: Any) -> Any:
     """Run ``scenario(base_url)`` against a server on a host *name* (cookie jars ignore bare IPs)."""
 
-    async def main():
+    async def main() -> Any:
         seen = []
 
-        async def record(request):
+        async def record(request: Any) -> Any:
             seen.append(
                 {
                     "method": request.method,
@@ -50,7 +54,7 @@ def serve(handler, scenario):
     return asyncio.run(main())
 
 
-def client(**kwargs):
+def client(**kwargs: Any) -> Any:
     return client_lib.AsyncClient(
         timeout=kwargs.pop("timeout", 5.0), follow_redirects=True, **kwargs
     )
@@ -59,13 +63,13 @@ def client(**kwargs):
 TAKEN = '<div class="tgme_page_title"><span dir="auto">Someone</span></div>'
 
 
-def test_tme_taken_after_redirect(monkeypatch):
-    async def handler(request):
+def test_tme_taken_after_redirect(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         if request.path == "/damin":
             raise web.HTTPFound("/real")
         return web.Response(text=TAKEN, content_type="text/html")
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(tme, "TME_URL", base + "/{username}")
         async with client(headers={"User-Agent": "ua-test", "Accept-Language": "en"}) as c:
             return await tme.fetch_tme_status(c, "damin")
@@ -77,11 +81,11 @@ def test_tme_taken_after_redirect(monkeypatch):
     assert seen[1]["headers"]["Accept-Language"] == "en"
 
 
-def test_tme_server_error_is_retried(monkeypatch):
-    async def handler(_request):
+def test_tme_server_error_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(_request: Any) -> Any:
         return web.Response(status=500, text="boom")
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(tme, "TME_URL", base + "/{username}")
         async with client() as c:
             return await tme.fetch_tme_status(c, "damin", retries=3)
@@ -95,12 +99,12 @@ def test_tme_server_error_is_retried(monkeypatch):
     assert len(seen) == 3
 
 
-def test_tme_transport_failures_become_error_results(monkeypatch):
-    async def handler(request):
+def test_tme_transport_failures_become_error_results(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         request.transport.close()
         return web.Response()
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(tme, "TME_URL", base + "/{username}")
         async with client() as c:
             dropped = await tme.fetch_tme_status(c, "damin", retries=2)
@@ -115,12 +119,12 @@ def test_tme_transport_failures_become_error_results(monkeypatch):
     assert len(seen) >= 2
 
 
-def test_tme_timeout_becomes_error_result(monkeypatch):
-    async def handler(_request):
+def test_tme_timeout_becomes_error_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(_request: Any) -> Any:
         await asyncio.sleep(1.0)
         return web.Response(text="late")
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(tme, "TME_URL", base + "/{username}")
         async with client(timeout=0.2) as c:
             return await tme.fetch_tme_status(c, "damin", retries=1)
@@ -136,8 +140,8 @@ ROW = (
 )
 
 
-def test_fragment_bootstrap_cookie_and_search_form(monkeypatch):
-    async def handler(request):
+def test_fragment_bootstrap_cookie_and_search_form(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         if request.method == "GET":
             response = web.Response(
                 text='{"apiUrl":"\\/api?hash=abc123"}', content_type="text/html"
@@ -147,7 +151,7 @@ def test_fragment_bootstrap_cookie_and_search_form(monkeypatch):
         # not application/json on purpose: the parser must not depend on the content type
         return web.json_response({"ok": True, "html": ROW}, content_type="text/html")
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(fragment, "FRAGMENT_BASE_URL", base)
         async with client() as c:
             session = await fragment.bootstrap_fragment_session(c)
@@ -171,11 +175,11 @@ def test_fragment_bootstrap_cookie_and_search_form(monkeypatch):
     assert "stel_ssid=cookie-1" in post["headers"]["Cookie"]
 
 
-def test_fragment_bootstrap_rejects_error_status(monkeypatch):
-    async def handler(_request):
+def test_fragment_bootstrap_rejects_error_status(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(_request: Any) -> Any:
         return web.Response(status=403, text='{"apiUrl":"\\/api?hash=abc123"}')
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(fragment, "FRAGMENT_BASE_URL", base)
         async with client() as c:
             try:
@@ -188,13 +192,13 @@ def test_fragment_bootstrap_rejects_error_status(monkeypatch):
     assert message and "403" in message
 
 
-def test_fragment_username_page_headers_and_bad_json(monkeypatch):
-    async def handler(request):
+def test_fragment_username_page_headers_and_bad_json(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         if request.method == "POST":
             return web.json_response([])
         return web.Response(text="<html>not json</html>", status=200)
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(fragment, "FRAGMENT_BASE_URL", base)
         async with client() as c:
             session = fragment.FragmentApiSession(api_url=base + "/api?hash=1")
@@ -213,25 +217,25 @@ def test_fragment_username_page_headers_and_bad_json(monkeypatch):
 
 
 class _Cache:
-    def __init__(self):
-        self.rows = []
+    def __init__(self) -> None:
+        self.rows: list[Any] = []
 
-    def put_many(self, rows):
+    def put_many(self, rows: Any) -> Any:
         self.rows.extend(rows)
 
-    def commit(self):
+    def commit(self) -> Any:
         pass
 
 
-def test_fragment_batch_uses_its_own_client(monkeypatch):
-    async def handler(request):
+def test_fragment_batch_uses_its_own_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         if request.method == "GET":
             return web.Response(text='{"apiUrl":"\\/api?hash=abc"}')
         return web.json_response({"ok": True, "html": "<table></table>"})
 
-    cache = _Cache()
+    cache: Any = _Cache()
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(fragment, "FRAGMENT_BASE_URL", base)
         return await fragment_filter._run_fragment_batch(["a1", "b2", "c3"], cache, workers=2)
 
@@ -243,8 +247,8 @@ def test_fragment_batch_uses_its_own_client(monkeypatch):
     assert all(s["headers"]["Accept-Language"] == "en" for s in seen)
 
 
-def test_scrape_ismlarim_end_to_end(monkeypatch):
-    async def handler(request):
+def test_scrape_ismlarim_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         if request.path == "/sitemap-uz.xml":
             return web.Response(
                 text="<loc>https://ismlarim.uz/uz/name/ali</loc><loc>https://ismlarim.uz/uz/name/vali</loc>"
@@ -253,7 +257,7 @@ def test_scrape_ismlarim_end_to_end(monkeypatch):
             return web.Response(status=404, text="no")
         return web.Response(text='gender\\":\\"male\\" views\\":42', content_type="text/html")
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(ismlarim, "BASE_URL", base)
         monkeypatch.setattr(ismlarim, "SITEMAP_UZ", base + "/sitemap-uz.xml")
         return await ismlarim.scrape_ismlarim(delay_sec=0)
@@ -266,11 +270,11 @@ def test_scrape_ismlarim_end_to_end(monkeypatch):
     assert all(s["headers"]["User-Agent"] == ismlarim.USER_AGENT for s in seen)
 
 
-def test_scrape_ismlarim_sitemap_error_raises(monkeypatch):
-    async def handler(_request):
+def test_scrape_ismlarim_sitemap_error_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(_request: Any) -> Any:
         return web.Response(status=500)
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(ismlarim, "SITEMAP_UZ", base + "/sitemap-uz.xml")
         try:
             await ismlarim.scrape_ismlarim(delay_sec=0)
@@ -282,8 +286,8 @@ def test_scrape_ismlarim_sitemap_error_raises(monkeypatch):
     assert message and "500" in message
 
 
-def test_scrape_ismlarcom_end_to_end(monkeypatch):
-    async def handler(request):
+def test_scrape_ismlarcom_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def handler(request: Any) -> Any:
         if request.path == "/sitemap.xml/names":
             return web.Response(
                 text="<loc>https://ismlar.com/name/Ali</loc><loc>https://ismlar.com/name/Vali</loc>"
@@ -294,7 +298,7 @@ def test_scrape_ismlarcom_end_to_end(monkeypatch):
             return web.Response(status=404)
         return web.Response(status=404)
 
-    async def scenario(base):
+    async def scenario(base: Any) -> Any:
         monkeypatch.setattr(ismlarcom, "BASE_URL", base)
         monkeypatch.setattr(ismlarcom, "SITEMAP_NAMES", base + "/sitemap.xml/names")
         monkeypatch.setattr(ismlarcom, "TOP100_URL", base + "/top100")

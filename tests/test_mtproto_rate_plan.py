@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from handlechecker.mtproto.filter import _select_rows, build_rate_plan
+from handlechecker.modules.mtproto.application.filter import _select_rows, build_rate_plan
 
 
-def test_build_rate_plan_daily_flood():
+def test_build_rate_plan_daily_flood() -> None:
     stats = {
         "per_slot": {"1": {}, "2": {}},
         "flood_stop_triggered": True,
@@ -19,7 +19,7 @@ def test_build_rate_plan_daily_flood():
     assert plan["estimated_full_scan_days"] is not None
 
 
-def test_build_rate_plan_small_probe_default():
+def test_build_rate_plan_small_probe_default() -> None:
     stats = {
         "per_slot": {"1": {}},
         "flood_stop_triggered": False,
@@ -32,7 +32,7 @@ def test_build_rate_plan_small_probe_default():
     assert plan["estimated_checks_per_day"] > 0
 
 
-def test_select_rows_random_sample():
+def test_select_rows_random_sample() -> None:
     rows = [{"username": f"u{i}"} for i in range(100)]
     picked = _select_rows(rows, limit=10, random_sample=True)
     assert len(picked) == 10

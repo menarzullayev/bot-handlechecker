@@ -1,0 +1,357 @@
+{
+ "fragment_helpers": {
+  "count_covered": 1,
+  "load_target_set": [
+   3,
+   2,
+   [
+    "abcde",
+    "fghij"
+   ]
+  ],
+  "status_label": [
+   "⏹ to‘xtagan (qoldi 0 unique)",
+   "✅ ishlayapti",
+   "✅ tugadi"
+  ]
+ },
+ "help": {
+  "handlechecker.claim --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--delay",
+    "--dry-run",
+    "--file",
+    "--help"
+   ]
+  },
+  "handlechecker.mtproto.cli --help": {
+   "commands": [
+    "filter",
+    "probe",
+    "watch"
+   ],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.mtproto.cli filter --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--daily-limit-per-account",
+    "--delay",
+    "--help",
+    "--no-resume",
+    "--source"
+   ]
+  },
+  "handlechecker.mtproto.cli probe --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--flood-stop",
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--source"
+   ]
+  },
+  "handlechecker.mtproto.cli watch --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--db",
+    "--help",
+    "--interval",
+    "--total"
+   ]
+  },
+  "handlechecker.names.cli --help": {
+   "commands": [
+    "build",
+    "build-chinese",
+    "build-gram",
+    "build-gram-priority",
+    "build-ismlarcom",
+    "check",
+    "check-chinese",
+    "check-gram",
+    "check-ismlarcom",
+    "full-gram",
+    "full-ismlarcom",
+    "mtproto",
+    "mtproto-gram",
+    "mtproto-ismlarcom",
+    "probe",
+    "scrape",
+    "scrape-ismlarcom",
+    "watch"
+   ],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.names.cli build --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--limit",
+    "--out",
+    "--source"
+   ]
+  },
+  "handlechecker.names.cli build-chinese --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--limit",
+    "--out",
+    "--source"
+   ]
+  },
+  "handlechecker.names.cli build-gram --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.names.cli build-gram-priority --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.names.cli build-ismlarcom --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--limit",
+    "--out",
+    "--source"
+   ]
+  },
+  "handlechecker.names.cli check --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--resume",
+    "--source",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli check-chinese --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--batch-size",
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--resume",
+    "--source",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli check-gram --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--batch-size",
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--resume",
+    "--source",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli check-ismlarcom --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--batch-size",
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--resume",
+    "--source",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli full-gram --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--batch-size",
+    "--delay",
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--resume",
+    "--source",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli full-ismlarcom --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--batch-size",
+    "--delay",
+    "--help",
+    "--limit",
+    "--no-resume",
+    "--resume",
+    "--source",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli mtproto --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--delay",
+    "--help",
+    "--no-resume",
+    "--resume",
+    "--source"
+   ]
+  },
+  "handlechecker.names.cli mtproto-gram --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--delay",
+    "--help",
+    "--no-resume",
+    "--resume",
+    "--source"
+   ]
+  },
+  "handlechecker.names.cli mtproto-ismlarcom --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--delay",
+    "--help",
+    "--no-resume",
+    "--resume",
+    "--source"
+   ]
+  },
+  "handlechecker.names.cli probe --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--limit",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli scrape --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--delay",
+    "--help",
+    "--limit",
+    "--no-details",
+    "--out",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli scrape-ismlarcom --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--delay",
+    "--help",
+    "--limit",
+    "--no-details",
+    "--no-letters",
+    "--out",
+    "--workers"
+   ]
+  },
+  "handlechecker.names.cli watch --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--interval",
+    "--source"
+   ]
+  },
+  "handlechecker.telegram.cli --help": {
+   "commands": [
+    "config",
+    "list",
+    "phone",
+    "qr"
+   ],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.telegram.cli config --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.telegram.cli list --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help"
+   ]
+  },
+  "handlechecker.telegram.cli phone --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--password",
+    "--phone",
+    "--slot"
+   ]
+  },
+  "handlechecker.telegram.cli qr --help": {
+   "commands": [],
+   "exit": 0,
+   "flags": [
+    "--help",
+    "--password",
+    "--slot"
+   ]
+  }
+ },
+ "names_helpers": {
+  "load_candidate_usernames": {
+   "error": "JSONDecodeError"
+  },
+  "progress_for_usernames": [
+   1,
+   {
+    "free": 1
+   }
+  ],
+  "progress_unknown_table": {
+   "error": "OperationalError"
+  }
+ }
+}

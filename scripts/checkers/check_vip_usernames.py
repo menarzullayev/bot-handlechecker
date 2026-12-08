@@ -71,8 +71,8 @@ async def check_one(client, username: str):  # type: ignore[no-untyped-def]
 
 
 async def main() -> None:
-    from handlechecker.config import get_settings
-    from handlechecker.telegram.session_store import load_sessions_with_slots
+    from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
+    from handlechecker.shared.infrastructure.config import get_settings
 
     pyrogram = importlib.import_module("pyrogram")
     settings = get_settings()
@@ -170,7 +170,7 @@ async def main() -> None:
         print(f"⚠️  XATO ({len(other)})")
     print("Akkaunt yuklamasi:", {a.slot: a.checks for a in accts})
 
-    from handlechecker.config import PROJECT_ROOT
+    from handlechecker.shared.infrastructure.config import PROJECT_ROOT
 
     suffix = "_underscore" if PREFIX.endswith("_") else ""
     results_dir = PROJECT_ROOT / "results"

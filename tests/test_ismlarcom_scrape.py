@@ -1,6 +1,6 @@
 """ismlar.com scrape testlari."""
 
-from handlechecker.names.scrape_ismlarcom import (
+from handlechecker.modules.names.infrastructure.scrape_ismlarcom import (
     normalize_slug,
     parse_name_links,
     parse_name_page,
@@ -33,17 +33,17 @@ PAGE_FEMALE = """
 """
 
 
-def test_normalize_slug():
+def test_normalize_slug() -> None:
     assert normalize_slug("Abbosboy.") == "Abbosboy"
     assert normalize_slug("Ma%27ruf") == "Ma'ruf"
 
 
-def test_parse_sitemap_latin_slugs():
+def test_parse_sitemap_latin_slugs() -> None:
     slugs = parse_sitemap_latin_slugs(SITEMAP_SNIPPET)
     assert slugs == ["Muhammad", "Soliha", "Abbosboy"]
 
 
-def test_parse_name_links():
+def test_parse_name_links() -> None:
     html = """
     <a href="https://ismlar.com/name/Zubayr">Z</a>
     <a href="https://ismlar.com/name/Muhammad">M</a>
@@ -51,7 +51,7 @@ def test_parse_name_links():
     assert parse_name_links(html) == ["Zubayr", "Muhammad"]
 
 
-def test_parse_name_page_gender():
+def test_parse_name_page_gender() -> None:
     male = parse_name_page("Muhammad", PAGE_MALE)
     assert male.name == "Muhammad"
     assert male.gender.value == "male"
@@ -61,5 +61,5 @@ def test_parse_name_page_gender():
     assert female.gender.value == "female"
 
 
-def test_slug_key_casefold():
+def test_slug_key_casefold() -> None:
     assert slug_key("Muhammad") == slug_key("muhammad")

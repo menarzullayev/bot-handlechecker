@@ -12,8 +12,8 @@ from __future__ import annotations
 import asyncio
 import importlib
 
-from handlechecker.config import get_settings
-from handlechecker.telegram.session_store import load_sessions_with_slots
+from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
+from handlechecker.shared.infrastructure.config import get_settings
 
 # slot → [username'lar]
 ASSIGN = {

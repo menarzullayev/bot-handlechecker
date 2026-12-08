@@ -11,8 +11,8 @@ from __future__ import annotations
 import asyncio
 import importlib
 
-from handlechecker.config import get_settings
-from handlechecker.telegram.session_store import load_sessions_with_slots
+from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
+from handlechecker.shared.infrastructure.config import get_settings
 
 USERNAMES = ["uzb379", "uzb410", "uzb453", "uzb480", "uzb592", "uzb863", "uzb972", "uz_105"]
 CONTACT = "menarzullayev"
