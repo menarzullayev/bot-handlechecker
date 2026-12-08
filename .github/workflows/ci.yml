@@ -10,8 +10,13 @@ permissions:
 
 jobs:
   ci:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2
     with:
+      import-linter: true
+      deptry: true
+      complexity-report: true
+      # shortcut: license-allowlist is off, outside the 0008.23 list:
+      # levenshtein (GPL-2.0, via uzbek-text-tools), qrcode; turn on after the owner's decision.
       # Package sits in src/ already; the scripts/ operators are not counted here.
       coverage-source: "src"
       diff-cover-min: 80

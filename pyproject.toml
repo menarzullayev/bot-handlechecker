@@ -8,6 +8,7 @@ dependencies = [
     "uzbek-text-tools>=0.1.0",
     "huggingface_hub>=2.5.0",
     "aiohttp>=3.14.5",
+    "pydantic==2.14.4",
     "pydantic-settings>=2.16.3",
     "sentry-sdk==3.0.1",
     "fluent-runtime==0.4.0",
@@ -105,3 +106,101 @@ markers = ["db: needs a real database server (TEST_DATABASE_URL)"]
 source = ["src"]
 branch = true
 omit = ["tests/*"]
+
+# Layer rules, checked by `lint-imports` (CI input `import-linter`).
+[tool.importlinter]
+root_package = "handlechecker"
+
+[[tool.importlinter.contracts]]
+name = "domain imports nothing from outer layers"
+type = "forbidden"
+# shortcut: these imports predate the contract; the list may only shrink. Replace each
+# with a Protocol in the inner layer, wired in the entry point, when the module is next changed.
+ignore_imports = [
+    "handlechecker.modules.names.domain.gram_candidates -> handlechecker.modules.words.infrastructure.fetch",
+]
+source_modules = [
+    "handlechecker.modules.*.domain",
+]
+forbidden_modules = [
+    "handlechecker.modules.*.application",
+    "handlechecker.modules.*.infrastructure",
+    "handlechecker.infrastructure",
+    "handlechecker.shared.infrastructure",
+    "handlechecker.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "application does not import infrastructure or presentation"
+type = "forbidden"
+# shortcut: these imports predate the contract; the list may only shrink. Replace each
+# with a Protocol in the inner layer, wired in the entry point, when the module is next changed.
+ignore_imports = [
+    "handlechecker.modules.checkers.application.check_global_brand_usernames -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_global_brand_usernames -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_invented_brands -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_invented_brands -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_ovoz_usernames -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_ovoz_usernames -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_platform_usernames -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_platform_usernames -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_rank_brands -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_rank_brands -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_rankwant_handles -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_rankwant_handles -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_tezkino_usernames -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_tezkino_usernames -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.checkers.application.check_vip_usernames -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.checkers.application.check_vip_usernames -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.claim.application.claim -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.claim.application.claim -> handlechecker.modules.words.infrastructure.fetch",
+    "handlechecker.modules.claim.application.claim -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.claim.application.claim_5 -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.claim.application.claim_5 -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.claim.application.claim_distributed -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.claim.application.claim_distributed -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.claim.application.claim_resume -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.claim.application.claim_resume -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.claim.application.claim_usernames -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.claim.application.claim_usernames -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.fragment.application.filter -> handlechecker.modules.fragment.infrastructure.cache",
+    "handlechecker.modules.fragment.application.filter -> handlechecker.modules.fragment.infrastructure.scrape",
+    "handlechecker.modules.fragment.application.filter -> handlechecker.modules.words.infrastructure.fetch",
+    "handlechecker.modules.fragment.application.filter -> handlechecker.shared.infrastructure.http",
+    "handlechecker.modules.fragment.application.fragment_prices -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.mtproto.application.filter -> handlechecker.modules.mtproto.infrastructure.cache",
+    "handlechecker.modules.mtproto.application.filter -> handlechecker.modules.mtproto.infrastructure.check",
+    "handlechecker.modules.mtproto.application.filter -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.mtproto.application.filter -> handlechecker.modules.words.infrastructure.fetch",
+    "handlechecker.modules.mtproto.application.filter -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.names.application.pipeline -> handlechecker.modules.words.infrastructure.fetch",
+    "handlechecker.modules.telegram.application.session_health -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.telegram.application.session_health -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.telegram.application.session_owned_count -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.telegram.application.session_owned_count -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.tme.application.filter -> handlechecker.modules.tme.infrastructure.cache",
+    "handlechecker.modules.tme.application.filter -> handlechecker.modules.tme.infrastructure.scrape",
+    "handlechecker.modules.tme.application.filter -> handlechecker.modules.words.infrastructure.fetch",
+    "handlechecker.modules.tme.application.filter -> handlechecker.shared.infrastructure.http",
+    "handlechecker.modules.tools.application.fetch_emoji_packs -> handlechecker.modules.telegram.infrastructure.session_store",
+    "handlechecker.modules.tools.application.fetch_emoji_packs -> handlechecker.shared.infrastructure.config",
+    "handlechecker.modules.words.application.pipeline -> handlechecker.modules.words.infrastructure.fetch",
+]
+source_modules = [
+    "handlechecker.modules.*.application",
+]
+forbidden_modules = [
+    "handlechecker.modules.*.infrastructure",
+    "handlechecker.infrastructure",
+    "handlechecker.shared.infrastructure",
+    "handlechecker.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["handlechecker"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = [
+    "kurigram",  # imported by name (importlib) in the Telegram checkers
+    "uzbek-text-tools",  # its word_freq.json is located by name (find_spec) in words/fetch
+]
