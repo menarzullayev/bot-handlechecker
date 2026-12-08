@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+from typing import Any
 
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
@@ -28,7 +29,7 @@ POST = (
 GAP = 60  # muvaffaqiyatli yaratish orasidagi pauza (create-flood oldini)
 
 
-async def flood_retry(coro_factory, label: str, errors):  # type: ignore[no-untyped-def]
+async def flood_retry(coro_factory: Any, label: str, errors: Any) -> Any:
     """FloodWait bo'lsa kutib qayta urinadi. Boshqa xato → ko'tariladi."""
     while True:
         try:
@@ -60,21 +61,25 @@ async def main() -> None:
             title = f"@{u} sotiladi"
             try:
                 ch = await flood_retry(
-                    lambda: c.create_channel(title, description=DESC), f"create @{u}", errors
+                    lambda: c.create_channel(title, description=DESC),  # noqa: B023 - B023 closure is awaited within the same loop iteration
+                    f"create @{u}",
+                    errors,
                 )
                 await asyncio.sleep(2)
-                await flood_retry(lambda: c.set_chat_username(ch.id, u), f"username @{u}", errors)
+                await flood_retry(lambda: c.set_chat_username(ch.id, u), f"username @{u}", errors)  # noqa: B023 - B023 closure is awaited within the same loop iteration
                 await asyncio.sleep(1.5)
                 msg = await flood_retry(
-                    lambda: c.send_message(ch.id, POST.format(u=u)), f"post @{u}", errors
+                    lambda: c.send_message(ch.id, POST.format(u=u)),  # noqa: B023 - B023 closure is awaited within the same loop iteration
+                    f"post @{u}",
+                    errors,
                 )
-                try:
+                try:  # noqa: SIM105 - SIM105 best-effort step: the error is ignored on purpose
                     await c.pin_chat_message(ch.id, msg.id, disable_notification=True)
-                except Exception:  # noqa: BLE001
+                except Exception:  # noqa: S110 - S110 best-effort step: the error is ignored on purpose
                     pass
                 done.append((u, f"https://t.me/{u}"))
                 print(f"  ✅ {i}/6  @{u}  https://t.me/{u}")
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 failed.append((u, type(e).__name__))
                 print(f"  ❌ {i}/6  @{u}  → {type(e).__name__}: {str(e)[:55]}")
             if i < len(REMAINING):

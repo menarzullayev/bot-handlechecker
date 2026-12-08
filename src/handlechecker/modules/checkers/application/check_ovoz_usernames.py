@@ -11,6 +11,7 @@ import asyncio
 import importlib
 import re
 import time
+from typing import Any
 
 # Mahsulot: ovozlar ro'yxati / Excel / PDF / tekshiruv (norasmiy yordamchi)
 CHANNEL_GROUP = [
@@ -221,7 +222,7 @@ def brand_score(u: str) -> tuple[int, str]:
     return score, kind
 
 
-async def check_one(client, username: str):  # type: ignore[no-untyped-def]
+async def check_one(client: Any, username: str) -> Any:
     errors = importlib.import_module("pyrogram.errors")
     try:
         ok = await client.check_username("me", username)
@@ -234,7 +235,7 @@ async def check_one(client, username: str):  # type: ignore[no-untyped-def]
         return "INVALID", None
     except errors.UsernameOccupied:
         return "TAKEN", None
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         name = type(exc).__name__
         if "NotOccupied" in name:
             return "FREE", None
@@ -242,7 +243,7 @@ async def check_one(client, username: str):  # type: ignore[no-untyped-def]
 
 
 class Acct:
-    def __init__(self, slot: int, client) -> None:  # type: ignore[no-untyped-def]
+    def __init__(self, slot: int, client: Any) -> None:
         self.slot = slot
         self.client = client
         self.ready_at = 0.0

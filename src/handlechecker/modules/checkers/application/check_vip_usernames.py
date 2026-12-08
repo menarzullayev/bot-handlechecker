@@ -20,6 +20,7 @@ import asyncio
 import importlib
 import os
 import time
+from typing import Any
 
 PREFIX = os.environ.get("VIP_PREFIX", "vip")  # "vip" yoki "vip_" ...
 START = int(os.environ.get("VIP_START", "10"))
@@ -41,14 +42,14 @@ COOLDOWN_PAD = 3
 
 
 class Acct:
-    def __init__(self, slot: int, client) -> None:  # type: ignore[no-untyped-def]
+    def __init__(self, slot: int, client: Any) -> None:
         self.slot = slot
         self.client = client
         self.ready_at = 0.0  # shu vaqtdan oldin ishlatilmaydi
         self.checks = 0
 
 
-async def check_one(client, username: str):  # type: ignore[no-untyped-def]
+async def check_one(client: Any, username: str) -> Any:
     """(holat, xato_matni). holat: FREE|FRAGMENT|TAKEN|INVALID|ERROR|FLOOD."""
     errors = importlib.import_module("pyrogram.errors")
     try:
@@ -62,7 +63,7 @@ async def check_one(client, username: str):  # type: ignore[no-untyped-def]
         return "INVALID", None
     except errors.UsernameOccupied:
         return "TAKEN", None
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         name = type(exc).__name__
         # "not occupied" turidagi xatolar aslida bo'sh degani
         if "NotOccupied" in name:

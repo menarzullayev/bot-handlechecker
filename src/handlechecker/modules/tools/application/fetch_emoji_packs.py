@@ -11,6 +11,7 @@ import asyncio
 import importlib
 import json
 from pathlib import Path
+from typing import Any
 
 PACKS = ["tgmacicons", "TgAndroidIcons", "nowemoji", "RestrictedEmoji"]
 OUT = Path("/home/nsn/Telegram/guardbot/scratchpad/emoji_packs.json")
@@ -38,7 +39,7 @@ async def main() -> None:
         no_updates=True,
     )
 
-    out: dict = {}
+    out: dict[str, Any] = {}
     async with client:
         for name in PACKS:
             try:
@@ -70,7 +71,7 @@ async def main() -> None:
             await asyncio.sleep(0.5)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")  # noqa: ASYNC240 - ASYNC240 one-shot operator script; blocking read is intended
     total = sum(len(v.get("items", [])) for v in out.values())
     print(f"\n💾 {OUT}  — jami {total} emoji")
 

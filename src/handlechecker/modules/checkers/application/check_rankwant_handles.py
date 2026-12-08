@@ -15,6 +15,7 @@ import importlib
 import json
 import re
 import time
+from typing import Any
 
 PER_ACCT_DELAY = 3.0
 COOLDOWN_PAD = 2.0
@@ -119,7 +120,7 @@ def tg_valid(u: str) -> bool:
     )
 
 
-async def tg_check(client, username: str) -> str:  # type: ignore[no-untyped-def]
+async def tg_check(client: Any, username: str) -> str:
     errors = importlib.import_module("pyrogram.errors")
     try:
         ok = await client.check_username("me", username)
@@ -133,7 +134,7 @@ async def tg_check(client, username: str) -> str:  # type: ignore[no-untyped-def
         return "INVALID"
     except errors.UsernameOccupied:
         return "TAKEN"
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if "NotOccupied" in type(exc).__name__:
             return "FREE"
         return f"ERR:{type(exc).__name__}"

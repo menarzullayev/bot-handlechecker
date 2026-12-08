@@ -65,14 +65,17 @@ select = [
 "src/handlechecker/runtime/*.py" = ["T201"]
 "src/handlechecker/modules/claim/application/claim.py" = ["T201"]
 "src/handlechecker/modules/telegram/infrastructure/auth.py" = ["T201"]
+# Operator scripts print progress and results to the terminal.
+"src/handlechecker/modules/checkers/application/*.py" = ["T201"]
+"src/handlechecker/modules/tools/application/*.py" = ["T201"]
+"src/handlechecker/modules/claim/application/claim_*.py" = ["T201"]
+"src/handlechecker/modules/telegram/application/*.py" = ["T201"]
+"src/handlechecker/modules/fragment/application/fragment_prices.py" = ["T201"]
 # CLI entry points print their output to the terminal by design.
 "**/__main__.py" = ["T201"]
 # shortcut: the claim CLI and its helpers print progress lines; move output to logging with the L3 pass.
 # shortcut: fragment and tme filters swallow cancellation and timeouts on purpose; rewrite with contextlib.suppress when touched.
 "tests/test_http_transport.py" = ["E501", "PT018"]
-# shortcut: operator scripts are not lint clean yet (print output, closures in loops, bare
-# subprocess and URL calls). Move a script into src/ or clean it when it is next changed.
-"scripts/**" = ["T201", "E501", "B023", "B007", "S110", "SIM105", "S310", "S607", "S608", "C416", "F841", "E402", "ASYNC240", "RUF100", "S101", "UP047", "RUF001", "E741", "SIM115"]
 # Interactive login prompts read from the terminal on purpose.
 
 [tool.mypy]

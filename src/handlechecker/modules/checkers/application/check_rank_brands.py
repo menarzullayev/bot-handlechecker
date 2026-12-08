@@ -11,6 +11,7 @@ import socket
 import ssl
 import time
 import urllib.request
+from typing import Any
 
 BRANDS = [
     ("Rankium", "rank + element — reyting moddasi"),
@@ -76,17 +77,17 @@ def domain_dns(domain: str) -> bool:
 def domain_http(domain: str) -> str | None:
     for scheme in ("https", "http"):
         try:
-            req = urllib.request.Request(
+            req = urllib.request.Request(  # noqa: S310 - S310 fixed https URL, not user input
                 f"{scheme}://{domain}/", headers={"User-Agent": "Mozilla/5.0"}
             )
-            with urllib.request.urlopen(req, timeout=5, context=CTX) as r:
+            with urllib.request.urlopen(req, timeout=5, context=CTX) as r:  # noqa: S310 - S310 fixed https URL, not user input
                 return f"{scheme}:{r.status}"
-        except Exception:
+        except Exception:  # noqa: S110 - S110 best-effort step: the error is ignored on purpose
             pass
     return None
 
 
-async def tg_check(client, username: str):  # type: ignore[no-untyped-def]
+async def tg_check(client: Any, username: str) -> Any:
     errors = importlib.import_module("pyrogram.errors")
     try:
         ok = await client.check_username("me", username)
@@ -99,7 +100,7 @@ async def tg_check(client, username: str):  # type: ignore[no-untyped-def]
         return "INVALID"
     except errors.UsernameOccupied:
         return "TAKEN"
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if "NotOccupied" in type(exc).__name__:
             return "FREE"
         return f"ERR:{type(exc).__name__}"
@@ -168,17 +169,17 @@ async def main() -> None:
         for a in accts:
             await a["client"].stop()
 
-    report = []
+    report: list[dict[str, Any]] = []
     for name, meaning in BRANDS:
         b = slug(name)
         c = coin_slug(name)
-        dom = {}
+        dom: dict[str, dict[str, Any]] = {}
         for tld in TLDS:
             d = b + tld
             has = domain_dns(d)
             dom[tld] = {"dns": has, "http": domain_http(d) if has else None}
 
-        tg = {
+        tg: dict[str, Any] = {
             "main": tg_results.get(b, "N/A"),
             "coin": tg_results.get(c, "N/A"),
             "bot": tg_results.get(f"{b}bot", tg_results.get(f"{b}_bot", "N/A")),

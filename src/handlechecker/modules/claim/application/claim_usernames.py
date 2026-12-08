@@ -54,14 +54,14 @@ async def main() -> None:
                 await asyncio.sleep(1.5)
                 msg = await c.send_message(ch.id, POST.format(u=u))
                 # Postni pin qilamiz — kanal ochilganda birinchi ko'rinadi
-                try:
+                try:  # noqa: SIM105 - SIM105 best-effort step: the error is ignored on purpose
                     await c.pin_chat_message(ch.id, msg.id, disable_notification=True)
-                except Exception:  # noqa: BLE001
+                except Exception:  # noqa: S110 - S110 best-effort step: the error is ignored on purpose
                     pass
                 link = f"https://t.me/{u}"
                 done.append((u, ch.id, link))
                 print(f"  ✅ {i}/8  @{u}  → kanal {ch.id}  {link}")
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 name = type(e).__name__
                 failed.append((u, name))
                 print(f"  ❌ {i}/8  @{u}  → {name}: {str(e)[:60]}")
@@ -70,13 +70,13 @@ async def main() -> None:
                     if "ch" in dir() and ch and not any(d[0] == u for d in done):
                         await c.delete_channel(ch.id)
                         print("        (bo'sh kanal o'chirildi)")
-                except Exception:  # noqa: BLE001
+                except Exception:  # noqa: S110 - S110 best-effort step: the error is ignored on purpose
                     pass
             await asyncio.sleep(4)  # kanallar orasida — flood oldini
 
     print("\n" + "═" * 55)
     print(f"✅ EGALLANDI ({len(done)}/8):")
-    for u, cid, link in done:
+    for u, cid, link in done:  # noqa: B007 - B007 loop index unused on purpose
         print(f"   @{u:10} {link}")
     if failed:
         print(f"\n❌ MUVAFFAQIYATSIZ ({len(failed)}) — slot 6 ga o'tkazish kerak:")

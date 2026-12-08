@@ -1,0 +1,132 @@
+{
+ "invented_coin_slug": {
+  "KEP": "kepcoin",
+  "Ovoz": "ovozcoin",
+  "Rankova Exchange": "rankova exchangecoin",
+  "Robo": "robocoin",
+  "Solvion": "solvioncoin"
+ },
+ "invented_short_coin_slug": {
+  "KEP": "kepcoin",
+  "Ovoz": "ovozcoin",
+  "Rankova Exchange": "rankocoin",
+  "Robo": "robocoin",
+  "Solvion": "solvcoin"
+ },
+ "invented_slug": {
+  "KEP": "kep",
+  "Ovoz": "ovoz",
+  "Rankova Exchange": "rankova exchange",
+  "Robo": "robo",
+  "Solvion": "solvion"
+ },
+ "invented_tg_valid": {
+  "a": false,
+  "abcdefghijklmnopqrstuvwxyz0123456789": false,
+  "ovozlist_bot": true,
+  "platform_app": true,
+  "rankwant": true,
+  "tezkino": true
+ },
+ "ovoz_brand_score": {
+  "a": [
+   20,
+   "channel_group"
+  ],
+  "abcdefghijklmnopqrstuvwxyz0123456789": [
+   -25,
+   "channel_group"
+  ],
+  "ovozlist_bot": [
+   120,
+   "bot"
+  ],
+  "platform_app": [
+   0,
+   "channel_group"
+  ],
+  "rankwant": [
+   20,
+   "channel_group"
+  ],
+  "tezkino": [
+   20,
+   "channel_group"
+  ]
+ },
+ "platform_brand_score": {
+  "a": [
+   56,
+   "channel_group"
+  ],
+  "abcdefghijklmnopqrstuvwxyz0123456789": [
+   -18,
+   "channel_group"
+  ],
+  "ovozlist_bot": [
+   30,
+   "bot"
+  ],
+  "platform_app": [
+   0,
+   "channel_group"
+  ],
+  "rankwant": [
+   16,
+   "channel_group"
+  ],
+  "tezkino": [
+   16,
+   "channel_group"
+  ]
+ },
+ "rank_coin_slug": {
+  "KEP": "kepcoin",
+  "Ovoz": "ovozcoin",
+  "Rankova Exchange": "rankova exchangecoin",
+  "Robo": "robocoin",
+  "Solvion": "solvioncoin"
+ },
+ "rank_tg_valid": {
+  "a": false,
+  "abcdefghijklmnopqrstuvwxyz0123456789": false,
+  "ovozlist_bot": true,
+  "platform_app": true,
+  "rankwant": true,
+  "tezkino": true
+ },
+ "rankwant_tg_valid": {
+  "a": false,
+  "abcdefghijklmnopqrstuvwxyz0123456789": false,
+  "ovozlist_bot": true,
+  "platform_app": true,
+  "rankwant": true,
+  "tezkino": true
+ },
+ "tezkino_brand_score": {
+  "a": [
+   10,
+   "channel_group"
+  ],
+  "abcdefghijklmnopqrstuvwxyz0123456789": [
+   -25,
+   "channel_group"
+  ],
+  "ovozlist_bot": [
+   0,
+   "bot"
+  ],
+  "platform_app": [
+   0,
+   "channel_group"
+  ],
+  "rankwant": [
+   10,
+   "channel_group"
+  ],
+  "tezkino": [
+   205,
+   "channel_group"
+  ]
+ }
+}

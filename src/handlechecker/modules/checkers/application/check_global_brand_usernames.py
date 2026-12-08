@@ -7,6 +7,7 @@ import asyncio
 import importlib
 import re
 import time
+from typing import Any
 
 CORE = [
     "nexa",
@@ -84,7 +85,7 @@ _SLOTS_ENV = __import__("os").environ.get("VIP_SLOTS", "").strip()
 ALLOW_SLOTS = {int(x) for x in _SLOTS_ENV.split(",") if x.strip()} if _SLOTS_ENV else None
 
 
-async def check_one(client, username: str):  # type: ignore[no-untyped-def]
+async def check_one(client: Any, username: str) -> Any:
     errors = importlib.import_module("pyrogram.errors")
     try:
         ok = await client.check_username("me", username)
@@ -97,7 +98,7 @@ async def check_one(client, username: str):  # type: ignore[no-untyped-def]
         return "INVALID", None
     except errors.UsernameOccupied:
         return "TAKEN", None
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         name = type(exc).__name__
         if "NotOccupied" in name:
             return "FREE", None
@@ -105,7 +106,7 @@ async def check_one(client, username: str):  # type: ignore[no-untyped-def]
 
 
 class Acct:
-    def __init__(self, slot: int, client) -> None:  # type: ignore[no-untyped-def]
+    def __init__(self, slot: int, client: Any) -> None:
         self.slot = slot
         self.client = client
         self.ready_at = 0.0

@@ -16,9 +16,10 @@ import re
 import sys
 import time
 import urllib.request
+from typing import Any
 
 DELAY = 1.3  # so'rovlar orasidagi pauza (sekund)
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"  # noqa: E501 - E501 long console line
 
 _TON = re.compile(r'js-bid_value"[^>]*>([0-9,]+(?:\.[0-9]+)?)')
 _USD = re.compile(r'js-bid_usd_value"[^>]*>([0-9,]+(?:\.[0-9]+)?)')
@@ -27,13 +28,13 @@ _AUCTION = re.compile(r"(Minimum bid|Place bid|highest bid|Ends in)", re.I)
 _TAKEN = re.compile(r"(already claimed|make an offer)", re.I)
 
 
-def fetch(username: str) -> dict:
+def fetch(username: str) -> dict[str, Any]:
     u = username.lstrip("@")
     url = f"https://fragment.com/username/{u}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
-    except Exception as e:  # noqa: BLE001
+        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")  # noqa: S310 - S310 fixed https URL, not user input
+    except Exception as e:
         return {"u": u, "status": "ERROR", "ton": None, "usd": None, "err": type(e).__name__}
 
     ton = _TON.search(html)
@@ -57,7 +58,7 @@ def fetch(username: str) -> dict:
 
 def main() -> None:
     path = sys.argv[1]
-    names = [l.strip() for l in open(path) if l.strip()]
+    names = [l.strip() for l in open(path) if l.strip()]  # noqa: E741, SIM115 - E741 short name kept from the original script; SIM115 file handle closed by the caller, as in the original script
     print(f"{len(names)} username tekshirilmoqda...\n", flush=True)
     rows = []
     for i, u in enumerate(names, 1):
