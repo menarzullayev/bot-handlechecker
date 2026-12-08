@@ -14,6 +14,7 @@ from handlechecker.modules.words.infrastructure.fetch import (
     fetch_word_freq,
     load_word_freq,
 )
+from handlechecker.shared.i18n import t
 
 
 def fetch_main() -> None:
@@ -29,14 +30,16 @@ def build_main() -> None:
     parser.add_argument("--min-freq", type=int, default=1, help="Minimal chastota")
     args = parser.parse_args()
 
-    print("word_freq yuklanmoqda...")
+    print(t("words-meta-loading"))
     meta = fetch_word_freq()
-    print(f"  {meta['word_count']:,} so'z ({meta['source_kind']})")
+    print(
+        "  " + t("words-meta-count", count=f"{meta['word_count']:,}", kind=str(meta["source_kind"]))
+    )
 
-    print("username nomzodlari yozilmoqda...")
+    print(t("words-candidates"))
     stats = build_username_candidates(min_freq=args.min_freq)
     print(json.dumps(stats, ensure_ascii=False, indent=2))
-    print(f"\nTayyor: {stats['dest']}")
+    print("\n" + t("words-done", dest=str(stats["dest"])))
 
 
 def smoke_main() -> None:
@@ -44,11 +47,13 @@ def smoke_main() -> None:
     parser.add_argument("--limit", type=int, default=50_000, help="Tekshiriladigan so'zlar")
     args = parser.parse_args()
 
-    print("1/3 word_freq yuklanmoqda...")
+    print(t("words-step1"))
     meta = fetch_word_freq()
-    print(f"   ✓ {meta['word_count']:,} so'z ({meta['source_kind']})")
+    print(
+        "   " + t("words-step1-ok", count=f"{meta['word_count']:,}", kind=str(meta["source_kind"]))
+    )
 
-    print("2/3 username nomzodlari (sample)...")
+    print(t("words-step2"))
     word_freq = load_word_freq()
     top = sorted(word_freq.items(), key=lambda kv: kv[1], reverse=True)[:20]
     samples = []
@@ -56,17 +61,25 @@ def smoke_main() -> None:
         cands = word_to_username_candidates(word)
         if cands:
             samples.append({"word": word, "freq": freq, "username": cands[0]})
-    print(f"   ✓ top-20 dan {len(samples)} ta username mos keldi")
+    print("   " + t("words-step2-ok", count=str(len(samples))))
     for s in samples[:5]:
-        print(f"      {s['word']} ({s['freq']:,}) → @{s['username']}")
+        print(
+            "      "
+            + t(
+                "words-sample",
+                word=str(s["word"]),
+                freq=f"{s['freq']:,}",
+                username=str(s["username"]),
+            )
+        )
 
-    print(f"3/3 pipeline (limit={args.limit:,})...")
+    print(t("words-step3", limit=f"{args.limit:,}"))
     stats = build_username_candidates(limit=args.limit)
     print(json.dumps(stats, ensure_ascii=False, indent=2))
-    print("\nSmoke test OK")
-    print(f"  raw:       {RAW_PATH}")
-    print(f"  meta:      {META_PATH}")
-    print(f"  stats:     {STATS_PATH}")
+    print("\n" + t("words-smoke"))
+    print("  " + t("words-raw", path=str(RAW_PATH)))
+    print("  " + t("words-meta", path=str(META_PATH)))
+    print("  " + t("words-stats", path=str(STATS_PATH)))
 
 
 if __name__ == "__main__":
