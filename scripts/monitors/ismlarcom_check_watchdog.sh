@@ -2,6 +2,10 @@
 # Zaxira: agar check-ismlarcom o'zi to'xtasa, qayta ishga tushiradi (--resume).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source "$(dirname "$0")/lib/heartbeat.sh"
+HC_PROCESS=ismlarcom-watchdog
+hc_ping "$HC_PROCESS" /start
+trap 'hc_ping "$HC_PROCESS" /fail' ERR
 LOG=data/processed/ismlarcom_full_check.run.log
 WORKERS="${WORKERS:-4}"
 BATCH_SIZE="${BATCH_SIZE:-300}"
@@ -26,6 +30,7 @@ while true; do
   done=$(count_done)
   echo "[$(date -Is)] run end done=$done/$TARGET" >>"$LOG"
   [ "$done" -ge "$TARGET" ] && break
+  hc_ping "$HC_PROCESS" ""
   sleep 3
 done
 echo "[$(date -Is)] mtproto..." >>"$LOG"
