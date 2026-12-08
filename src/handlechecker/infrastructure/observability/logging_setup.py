@@ -1,6 +1,6 @@
 """Structured logging for every bot and service (decisions 0008.75-0008.79).
 
-Copy this file into the project (for example `src/<pkg>/infrastructure/observability/logging_setup.py`),
+Copy this file into the project (e.g. `src/<pkg>/infrastructure/observability/logging_setup.py`),
 call `configure_logging()` once at the entry point, and declare it for the CI smoke check:
 
     [tool.tg-standard]

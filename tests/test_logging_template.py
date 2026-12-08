@@ -8,10 +8,8 @@ from typing import Any
 
 import pytest
 import structlog
+
 from handlechecker.infrastructure.observability.logging_setup import MASK, configure_logging
-    MASK,
-    configure_logging,
-)
 
 # Built at run time so no token-shaped literal sits in the source (secret scanners).
 FAKE_BOT_TOKEN = "12345678" + ":" + "fake" * 9
