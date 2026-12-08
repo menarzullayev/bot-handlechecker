@@ -106,7 +106,7 @@ module = [
 disable_error_code = ["no-any-return", "return-value", "call-overload", "dict-item", "no-untyped-def", "no-untyped-call", "import-not-found"]
 
 [[tool.mypy.overrides]]
-module = ["test_fragment_scrape","test_fragment_watch","test_gram_candidates","test_http_transport","test_ismlarcom_scrape","test_ismlarim_scrape","test_mtproto_rate_plan"]
+module = ["tests.test_fragment_scrape", "test_fragment_scrape","tests.test_fragment_watch", "test_fragment_watch","tests.test_gram_candidates", "test_gram_candidates","tests.test_http_transport", "test_http_transport", "tests.characterization.scenarios", "tests.characterization.test_golden", "tests.characterization.write_golden","tests.test_ismlarcom_scrape", "test_ismlarcom_scrape","tests.test_ismlarim_scrape", "test_ismlarim_scrape","tests.test_mtproto_rate_plan", "test_mtproto_rate_plan"]
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
 disallow_untyped_calls = false
