@@ -92,7 +92,7 @@ def _check_running() -> bool:
     if shutil.which("pgrep") is None:
         return False
     out = subprocess.run(
-        ["pgrep", "-f", "hc-names check"],
+        ["pgrep", "-f", "hc-names check"],  # noqa: S607 - pgrep is a system tool on PATH by design
         capture_output=True,
         text=True,
         check=False,
@@ -105,7 +105,7 @@ def _progress_for_usernames(
 ) -> tuple[int, Counter[str]]:
     conn = sqlite3.connect(db_path)
     try:
-        rows = conn.execute(f"SELECT username, status FROM {table}").fetchall()
+        rows = conn.execute(f"SELECT username, status FROM {table}").fetchall()  # noqa: S608 - table name is a code constant, never user input
     finally:
         conn.close()
     hit = [(u, s) for u, s in rows if u in usernames]
@@ -168,12 +168,12 @@ def watch_main(args: argparse.Namespace) -> None:
             if rate:
                 print(f"Tezlik:    {rate:.1f}/s  |  ETA: ~{eta_min:.0f} min")
             print(
-                f"  unlisted: {unlisted:,}  taken: {frag_status.get('taken', 0):,}  fragment: {frag_status.get('available', 0) + frag_status.get('sold', 0) + frag_status.get('on_auction', 0) + frag_status.get('for_sale', 0):,}"
+                f"  unlisted: {unlisted:,}  taken: {frag_status.get('taken', 0):,}  fragment: {frag_status.get('available', 0) + frag_status.get('sold', 0) + frag_status.get('on_auction', 0) + frag_status.get('for_sale', 0):,}"  # noqa: E501 - console status line
             )
             print()
             print(f"t.me:      {tme_done:,} / {len(unlisted_names):,} unlisted")
             print(
-                f"  maybe_free: {tme_status.get('maybe_free', 0):,}  taken: {tme_status.get('taken', 0):,}"
+                f"  maybe_free: {tme_status.get('maybe_free', 0):,}  taken: {tme_status.get('taken', 0):,}"  # noqa: E501 - console status line
             )
             print(f"\n{time.strftime('%H:%M:%S')}  (Ctrl+C)")
             time.sleep(args.interval)

@@ -46,7 +46,10 @@ def _running() -> bool:
     if shutil.which("pgrep") is None:
         return False
     out = subprocess.run(
-        ["pgrep", "-f", "hc-filter-tme"], capture_output=True, text=True, check=False
+        ["pgrep", "-f", "hc-filter-tme"],  # noqa: S607 - pgrep is a system tool on PATH by design
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return bool(out.stdout.strip())
 

@@ -9,7 +9,7 @@ from enum import Enum
 from typing import Any
 
 
-class MtprotoStatus(str, Enum):
+class MtprotoStatus(str, Enum):  # noqa: UP042 - str() output is kept
     AVAILABLE = "available"
     TAKEN = "taken"
     ERROR = "error"

@@ -58,7 +58,7 @@ def build_username_candidates(
     stats_path: Path | None = None,
     source_label: str | None = None,
     limit: int | None = None,
-) -> dict[str, int]:
+) -> dict[str, Any]:
     """Ismlardan username nomzodlari JSONL."""
     rows = names if names is not None else load_names(source_path)
     if limit is not None:
@@ -105,7 +105,7 @@ def build_username_candidates(
                 out.write(json.dumps(out_row, ensure_ascii=False) + "\n")
                 written += 1
 
-    stats = {
+    stats: dict[str, Any] = {
         "names_input": len(rows),
         "names_with_username": with_username,
         "username_candidates": written,

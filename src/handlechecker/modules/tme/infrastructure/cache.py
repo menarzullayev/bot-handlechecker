@@ -74,7 +74,8 @@ class TmeCache:
             self._conn.executemany(
                 """
                 INSERT INTO tme_checks (
-                    username, status, og_title, page_title, page_extra, http_status, error, checked_at
+                    username, status, og_title, page_title,
+                    page_extra, http_status, error, checked_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(username) DO UPDATE SET
                     status=excluded.status,

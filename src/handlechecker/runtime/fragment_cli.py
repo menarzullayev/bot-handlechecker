@@ -56,7 +56,7 @@ def _scan_running() -> bool:
         return False
     try:
         out = subprocess.run(
-            ["pgrep", "-f", "hc-filter-fragment"],
+            ["pgrep", "-f", "hc-filter-fragment"],  # noqa: S607 - pgrep is a system tool on PATH by design
             capture_output=True,
             text=True,
             check=False,
@@ -133,7 +133,7 @@ def watch_main() -> None:
             print("Fragment skaner — live")
             print(f"{'=' * 50}")
             print(
-                f"Jarayon:   {_status_label(running=running, covered=covered, unique_total=unique_total)}"
+                f"Jarayon:   {_status_label(running=running, covered=covered, unique_total=unique_total)}"  # noqa: E501 - console status line
             )
             print(f"Progress:  {covered:,} / {unique_total:,} unique  ({pct:.2f}%)")
             if dupes:

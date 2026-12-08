@@ -95,4 +95,5 @@ def load_word_freq(path: Path | None = None) -> dict[str, int]:
     if not path.is_file():
         fetch_word_freq(dest=path)
     with path.open(encoding="utf-8") as f:
-        return json.load(f)
+        data: dict[str, int] = json.load(f)
+    return data

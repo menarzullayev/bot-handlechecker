@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from handlechecker.modules.words.infrastructure.fetch import DEFAULT_DATA_DIR
 
@@ -15,7 +16,7 @@ CHINESE_STATS_PATH = DEFAULT_DATA_DIR / "processed" / "chinese_candidates.stats.
 _USERNAME_RE = re.compile(r"^[a-z][a-z0-9_]{3,30}[a-z0-9]$")
 
 
-def _pypinyin():
+def _pypinyin() -> tuple[Any, Any]:
     try:
         from pypinyin import Style, lazy_pinyin
     except ImportError as exc:
@@ -25,7 +26,7 @@ def _pypinyin():
 
 def name_to_username_variants(surname: str, given_name: str) -> list[str]:
     """Familiya + ismdan 1..3 ta @username variant (pinyin, tonsiz)."""
-    lazy_pinyin, Style = _pypinyin()
+    lazy_pinyin, Style = _pypinyin()  # noqa: N806 - library class name
     py_s = "".join(lazy_pinyin(surname, style=Style.NORMAL)).lower()
     py_g = "".join(lazy_pinyin(given_name, style=Style.NORMAL)).lower()
 

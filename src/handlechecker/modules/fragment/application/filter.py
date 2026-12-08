@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import time
 from collections import Counter
@@ -106,10 +107,8 @@ async def _worker(
                 result = await asyncio.wait_for(task, timeout=WORKER_TIMEOUT_SEC)
             except TimeoutError:
                 task.cancel()
-                try:
+                with contextlib.suppress(asyncio.CancelledError, Exception):
                     await task
-                except asyncio.CancelledError, Exception:
-                    pass
                 result = FragmentResult(
                     username=username,
                     status=FragmentStatus.ERROR,
@@ -121,10 +120,8 @@ async def _worker(
                     status=FragmentStatus.ERROR,
                     error=type(exc).__name__,
                 )
-            try:
+            with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(write_queue.put(result), timeout=10.0)
-            except TimeoutError:
-                pass
             await asyncio.sleep(0.12)
         finally:
             queue.task_done()

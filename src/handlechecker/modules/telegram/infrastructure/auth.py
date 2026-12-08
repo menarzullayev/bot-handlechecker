@@ -55,7 +55,7 @@ def _print_qr(url: str) -> None:
 async def login_qr(*, slot: int | None = None, password: str | None = None) -> dict[str, Any]:
     """QR kod bilan login."""
     chosen = resolve_slot(slot)
-    pyrogram = _pyrogram()
+    _pyrogram()  # import check: fails early with a clear error
     errors = _errors()
     client = _make_client(f"hc_auth_qr_{chosen}")
 
@@ -131,7 +131,7 @@ async def login_phone(
     client = _make_client(f"hc_auth_phone_{chosen}")
 
     if not phone:
-        phone = input("Telefon (+998...): ").strip()
+        phone = input("Telefon (+998...): ").strip()  # noqa: ASYNC250 - interactive login
     if not phone:
         raise RuntimeError("Telefon raqam kiritilmadi")
 
@@ -139,7 +139,7 @@ async def login_phone(
     await client.connect()
     try:
         sent = await client.send_code(phone)
-        code = input("Telegram kodini kiriting: ").strip()
+        code = input("Telegram kodini kiriting: ").strip()  # noqa: ASYNC250 - interactive login
         if not code:
             raise RuntimeError("Kod kiritilmadi")
 

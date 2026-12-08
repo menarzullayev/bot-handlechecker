@@ -22,17 +22,17 @@ PAGE_SNIPPET = r"""
 """
 
 
-def test_parse_sitemap_xml():
+def test_parse_sitemap_xml() -> None:
     slugs = parse_sitemap_xml(SITEMAP_SNIPPET)
     assert slugs == ["muhammad", "soliha"]
 
 
-def test_slug_to_display():
+def test_slug_to_display() -> None:
     assert slug_to_display("muhammad") == "Muhammad"
     assert slug_to_display("aysultan-er") == "Aysultan Er"
 
 
-def test_clean_display_name():
+def test_clean_display_name() -> None:
     from handlechecker.modules.names.application.pipeline import clean_display_name
 
     assert clean_display_name("Marhabo (Marxabo)") == "Marhabo"
@@ -40,7 +40,7 @@ def test_clean_display_name():
     assert clean_display_name("Oysulton (erkak ismi)") == "Oysulton"
 
 
-def test_parse_name_page():
+def test_parse_name_page() -> None:
     row = parse_name_page("muhammad", PAGE_SNIPPET)
     assert row.slug == "muhammad"
     assert row.gender.value == "male"

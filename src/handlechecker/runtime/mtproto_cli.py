@@ -95,7 +95,7 @@ def main() -> None:
 def _running() -> bool:
     if shutil.which("pgrep") is None:
         return False
-    out = subprocess.run(["pgrep", "-f", "hc-mtproto"], capture_output=True, text=True, check=False)
+    out = subprocess.run(["pgrep", "-f", "hc-mtproto"], capture_output=True, text=True, check=False)  # noqa: S607 - pgrep is a system tool on PATH by design
     return bool(out.stdout.strip())
 
 

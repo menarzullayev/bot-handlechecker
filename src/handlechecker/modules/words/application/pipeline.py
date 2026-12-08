@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from handlechecker.modules.words.domain.normalize import word_to_username_candidates
 from handlechecker.modules.words.infrastructure.fetch import DEFAULT_DATA_DIR, load_word_freq
@@ -18,7 +19,7 @@ def build_username_candidates(
     min_freq: int = 1,
     limit: int | None = None,
     dest: Path | None = None,
-) -> dict[str, int]:
+) -> dict[str, Any]:
     """word_freq dan username nomzodlarini JSONL ga yozadi."""
     word_freq = word_freq if word_freq is not None else load_word_freq()
     dest = dest or CANDIDATES_PATH
@@ -48,7 +49,7 @@ def build_username_candidates(
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
                 written += 1
 
-    stats = {
+    stats: dict[str, Any] = {
         "source_words_scanned": total_words,
         "words_with_username": with_candidates,
         "username_candidates": total_candidates,

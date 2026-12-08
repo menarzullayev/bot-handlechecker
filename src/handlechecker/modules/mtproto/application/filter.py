@@ -143,7 +143,8 @@ def build_rate_plan(probe_stats: dict[str, Any]) -> dict[str, Any]:
 def load_rate_plan() -> dict[str, Any] | None:
     if not RATE_PLAN_PATH.is_file():
         return None
-    return json.loads(RATE_PLAN_PATH.read_text(encoding="utf-8"))
+    plan: dict[str, Any] = json.loads(RATE_PLAN_PATH.read_text(encoding="utf-8"))
+    return plan
 
 
 async def _writer(
@@ -310,7 +311,7 @@ def _export_jsonl(
     free_dest: Path = FREE_PATH,
     taken_dest: Path = TAKEN_PATH,
     errors_dest: Path = ERRORS_PATH,
-) -> dict[str, int]:
+) -> dict[str, Any]:
     free_rows: list[dict[str, Any]] = []
     taken_rows: list[dict[str, Any]] = []
     error_rows: list[dict[str, Any]] = []

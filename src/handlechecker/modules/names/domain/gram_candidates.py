@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
+from typing import cast
 
 from handlechecker.modules.words.infrastructure.fetch import DEFAULT_DATA_DIR
 
@@ -753,7 +754,13 @@ def build_gram_priority_candidates(
         for suf in ("uz", "2026", "news", "hub", "chat", "channel", "daily", "community"):
             add(f"{base}_{suf}", "generated", 3)
 
-    rows.sort(key=lambda r: (int(r["priority"]), len(str(r["username"])), str(r["username"])))
+    rows.sort(
+        key=lambda r: (
+            int(cast(int, r["priority"])),
+            len(str(r["username"])),
+            str(r["username"]),
+        )
+    )
     with dest.open("w", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=False) + "\n")

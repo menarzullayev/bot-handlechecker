@@ -61,26 +61,19 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# Command-line tools print their results to the terminal; that output is the interface.
+"src/handlechecker/runtime/*.py" = ["T201"]
+"src/handlechecker/modules/claim/application/claim.py" = ["T201"]
+"src/handlechecker/modules/telegram/infrastructure/auth.py" = ["T201"]
 # CLI entry points print their output to the terminal by design.
-"**/*_cli.py" = ["T201", "S607"]
 "**/__main__.py" = ["T201"]
 # shortcut: the claim CLI and its helpers print progress lines; move output to logging with the L3 pass.
-"src/handlechecker/modules/claim/application/claim.py" = ["T201", "ASYNC240"]
 # shortcut: fragment and tme filters swallow cancellation and timeouts on purpose; rewrite with contextlib.suppress when touched.
-"src/handlechecker/modules/fragment/application/filter.py" = ["SIM105", "S110"]
-"src/handlechecker/modules/mtproto/infrastructure/check.py" = ["UP042"]
-"src/handlechecker/modules/names/infrastructure/chinese_candidates.py" = ["N806"]
-"src/handlechecker/modules/fragment/infrastructure/cache.py" = ["E501", "C416"]
-"src/handlechecker/modules/tme/infrastructure/cache.py" = ["E501"]
-"src/handlechecker/runtime/telegram_cli.py" = ["E501"]
-"src/handlechecker/runtime/names_cli.py" = ["E501", "S608"]
-"src/handlechecker/runtime/fragment_cli.py" = ["E501"]
 "tests/test_http_transport.py" = ["E501", "PT018"]
 # shortcut: operator scripts are not lint clean yet (print output, closures in loops, bare
 # subprocess and URL calls). Move a script into src/ or clean it when it is next changed.
 "scripts/**" = ["T201", "E501", "B023", "B007", "S110", "SIM105", "S310", "S607", "S608", "C416", "F841", "E402", "ASYNC240", "RUF100", "S101", "UP047", "RUF001", "E741", "SIM115"]
 # Interactive login prompts read from the terminal on purpose.
-"src/handlechecker/modules/telegram/infrastructure/auth.py" = ["ASYNC250", "F841", "T201"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -93,24 +86,7 @@ files = ["src", "tests"]
 module = ["pypinyin", "pypinyin.*"]
 ignore_missing_imports = true
 
-[[tool.mypy.overrides]]
-module = [
-    "handlechecker.modules.fragment.infrastructure.scrape",
-    "handlechecker.modules.mtproto.application.filter",
-    "handlechecker.modules.names.infrastructure.chinese_candidates",
-    "handlechecker.modules.names.domain.gram_candidates",
-    "handlechecker.modules.names.application.pipeline",
-    "handlechecker.modules.words.infrastructure.fetch",
-    "handlechecker.modules.words.application.pipeline",
-]
-disable_error_code = ["no-any-return", "return-value", "call-overload", "dict-item", "no-untyped-def", "no-untyped-call", "import-not-found"]
 
-[[tool.mypy.overrides]]
-module = ["tests.test_fragment_scrape", "test_fragment_scrape","tests.test_fragment_watch", "test_fragment_watch","tests.test_gram_candidates", "test_gram_candidates","tests.test_http_transport", "test_http_transport", "tests.characterization.scenarios", "tests.characterization.test_golden", "tests.characterization.write_golden","tests.test_ismlarcom_scrape", "test_ismlarcom_scrape","tests.test_ismlarim_scrape", "test_ismlarim_scrape","tests.test_mtproto_rate_plan", "test_mtproto_rate_plan"]
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-disallow_untyped_calls = false
-disable_error_code = ["no-untyped-def", "no-untyped-call", "arg-type", "operator", "no-any-return", "type-arg"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --import-mode=importlib --strict-markers"

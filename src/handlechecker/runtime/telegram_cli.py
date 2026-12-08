@@ -16,7 +16,7 @@ def config_main() -> None:
     s = get_settings()
     print(f"TELEGRAM_API_ID:  {s.telegram_api_id or "(yo'q)"}")
     print(
-        f"TELEGRAM_API_HASH: {'*' * 8 + s.telegram_api_hash[-4:] if s.telegram_api_hash else "(yo'q)"}"
+        f"TELEGRAM_API_HASH: {'*' * 8 + s.telegram_api_hash[-4:] if s.telegram_api_hash else "(yo'q)"}"  # noqa: E501 - console status line
     )
     print(f"telegram_configured: {s.telegram_configured}")
     sessions = s.session_strings()

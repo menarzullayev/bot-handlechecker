@@ -130,9 +130,10 @@ class FragmentCache:
     def count_by_status(self) -> dict[str, int]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT status, COUNT(*) FROM fragment_checks GROUP BY status ORDER BY COUNT(*) DESC"
+                "SELECT status, COUNT(*) FROM fragment_checks "
+                "GROUP BY status ORDER BY COUNT(*) DESC"
             ).fetchall()
-        return {status: count for status, count in rows}
+        return dict(rows)
 
     def total(self) -> int:
         with self._lock:

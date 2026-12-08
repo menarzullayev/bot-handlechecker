@@ -102,7 +102,7 @@ def _row_for_username(html: str, username: str) -> str | None:
     for row in _ROW_RE.findall(html):
         subdomain_m = _SUBDOMAIN_RE.search(row)
         if subdomain_m and subdomain_m.group(1).lower() == want:
-            return row
+            return str(row)
     return None
 
 
