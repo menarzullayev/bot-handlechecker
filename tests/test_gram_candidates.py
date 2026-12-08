@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from handlechecker.names.gram_candidates import (
+from handlechecker.modules.names.domain.gram_candidates import (
     GRAM_ENTRIES,
     _generate_expanded_entries,
     build_gram_candidates,

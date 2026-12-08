@@ -1,1 +1,0 @@
-"""MTProto account.checkUsername filtr."""

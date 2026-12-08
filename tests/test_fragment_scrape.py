@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from handlechecker.fragment.scrape import FragmentStatus, classify_fragment_search_html
+from handlechecker.modules.fragment.infrastructure.scrape import (
+    FragmentStatus,
+    classify_fragment_search_html,
+)
 
 EMIGRATSIYA_HTML = """
 <tr class="tm-row-selectable">
@@ -76,7 +79,10 @@ def test_empty_search_list_falls_back_to_username_page():
     import asyncio
     from unittest.mock import AsyncMock, MagicMock
 
-    from handlechecker.fragment.scrape import FragmentApiSession, fetch_fragment_status
+    from handlechecker.modules.fragment.infrastructure.scrape import (
+        FragmentApiSession,
+        fetch_fragment_status,
+    )
 
     client = MagicMock()
     search_resp = MagicMock()

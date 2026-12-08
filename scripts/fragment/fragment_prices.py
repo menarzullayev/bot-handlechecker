@@ -86,7 +86,7 @@ def main() -> None:
     # natijani CSV → results/
     from pathlib import Path
 
-    from handlechecker.config import PROJECT_ROOT
+    from handlechecker.shared.infrastructure.config import PROJECT_ROOT
 
     results_dir = PROJECT_ROOT / "results"
     results_dir.mkdir(exist_ok=True)

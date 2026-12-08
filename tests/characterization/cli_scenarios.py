@@ -15,11 +15,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# (label in golden.json, module now). Labels keep the pre-move names so the record stays comparable.
 HELP_MODULES = [
-    "handlechecker.names.cli",
-    "handlechecker.mtproto.cli",
-    "handlechecker.telegram.cli",
-    "handlechecker.claim",
+    ("handlechecker.names.cli", "handlechecker.runtime.names_cli"),
+    ("handlechecker.mtproto.cli", "handlechecker.runtime.mtproto_cli"),
+    ("handlechecker.telegram.cli", "handlechecker.runtime.telegram_cli"),
+    ("handlechecker.claim", "handlechecker.modules.claim.application.claim"),
 ]
 SUBCOMMAND = re.compile(r"\{([a-z0-9_,\-]+)\}")
 
@@ -48,11 +49,11 @@ def _run_help(module: str, argv: list[str]) -> dict[str, Any]:
 
 def help_screens() -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for module in HELP_MODULES:
+    for label, module in HELP_MODULES:
         top = _run_help(module, ["--help"])
-        out[f"{module} --help"] = top
+        out[f"{label} --help"] = top
         for sub in top["commands"]:
-            out[f"{module} {sub} --help"] = _run_help(module, [sub, "--help"])
+            out[f"{label} {sub} --help"] = _run_help(module, [sub, "--help"])
     return out
 
 
@@ -79,7 +80,7 @@ def _as_plain(value: Any) -> Any:
 
 
 def fragment_helpers(tmp: Path) -> dict[str, Any]:
-    from handlechecker.fragment import cli as frag
+    from handlechecker.runtime import fragment_cli as frag
 
     tmp.mkdir(parents=True, exist_ok=True)
     jsonl = tmp / "targets.jsonl"
@@ -103,7 +104,7 @@ def fragment_helpers(tmp: Path) -> dict[str, Any]:
 
 
 def names_helpers(tmp: Path) -> dict[str, Any]:
-    from handlechecker.names import cli as names
+    from handlechecker.runtime import names_cli as names
 
     tmp.mkdir(parents=True, exist_ok=True)
     src = tmp / "candidates.txt"

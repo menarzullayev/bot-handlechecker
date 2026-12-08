@@ -12,13 +12,15 @@ import importlib
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from handlechecker.fragment import filter as fragment_filter
-from handlechecker.fragment import scrape as fragment
-from handlechecker.names import scrape as ismlarim
-from handlechecker.names import scrape_ismlarcom as ismlarcom
-from handlechecker.tme import scrape as tme
+from handlechecker.modules.fragment.application import filter as fragment_filter
+from handlechecker.modules.fragment.infrastructure import scrape as fragment
+from handlechecker.modules.names.infrastructure import scrape as ismlarim
+from handlechecker.modules.names.infrastructure import scrape_ismlarcom as ismlarcom
+from handlechecker.modules.tme.infrastructure import scrape as tme
 
-client_lib = getattr(tme, "httpx", None) or importlib.import_module("handlechecker.http")
+client_lib = getattr(tme, "httpx", None) or importlib.import_module(
+    "handlechecker.shared.infrastructure.http"
+)
 
 
 def serve(handler, scenario):

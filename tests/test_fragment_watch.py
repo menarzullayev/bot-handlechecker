@@ -1,4 +1,4 @@
-from handlechecker.fragment.cli import _load_target_set, _status_label
+from handlechecker.runtime.fragment_cli import _load_target_set, _status_label
 
 
 def test_status_complete_when_not_running():

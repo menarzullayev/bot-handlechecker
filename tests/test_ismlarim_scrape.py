@@ -1,6 +1,10 @@
 """ismlarim.uz scrape testlari."""
 
-from handlechecker.names.scrape import parse_name_page, parse_sitemap_xml, slug_to_display
+from handlechecker.modules.names.infrastructure.scrape import (
+    parse_name_page,
+    parse_sitemap_xml,
+    slug_to_display,
+)
 
 SITEMAP_SNIPPET = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -29,7 +33,7 @@ def test_slug_to_display():
 
 
 def test_clean_display_name():
-    from handlechecker.names.pipeline import clean_display_name
+    from handlechecker.modules.names.application.pipeline import clean_display_name
 
     assert clean_display_name("Marhabo (Marxabo)") == "Marhabo"
     assert clean_display_name("Muhammad / Muxammad") == "Muhammad"

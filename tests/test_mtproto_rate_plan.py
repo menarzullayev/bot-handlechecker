@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from handlechecker.mtproto.filter import _select_rows, build_rate_plan
+from handlechecker.modules.mtproto.application.filter import _select_rows, build_rate_plan
 
 
 def test_build_rate_plan_daily_flood():

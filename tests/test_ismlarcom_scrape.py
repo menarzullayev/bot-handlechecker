@@ -1,6 +1,6 @@
 """ismlar.com scrape testlari."""
 
-from handlechecker.names.scrape_ismlarcom import (
+from handlechecker.modules.names.infrastructure.scrape_ismlarcom import (
     normalize_slug,
     parse_name_links,
     parse_name_page,

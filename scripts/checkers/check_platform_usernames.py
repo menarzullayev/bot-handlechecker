@@ -205,8 +205,8 @@ class Acct:
 
 
 async def main() -> None:
-    from handlechecker.config import PROJECT_ROOT, get_settings
-    from handlechecker.telegram.session_store import load_sessions_with_slots
+    from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
+    from handlechecker.shared.infrastructure.config import PROJECT_ROOT, get_settings
 
     pyrogram = importlib.import_module("pyrogram")
     settings = get_settings()
