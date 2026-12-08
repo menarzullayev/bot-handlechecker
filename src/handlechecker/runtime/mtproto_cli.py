@@ -12,6 +12,7 @@ import sys
 import time
 from pathlib import Path
 
+from handlechecker.infrastructure.observability.cli import cli
 from handlechecker.modules.mtproto.application.filter import (
     DEFAULT_FLOOD_STOP_SEC,
     DEFAULT_PROBE_LIMIT,
@@ -25,6 +26,7 @@ from handlechecker.modules.mtproto.application.filter import (
 from handlechecker.modules.mtproto.infrastructure.cache import DEFAULT_DB_PATH
 
 
+@cli
 def main() -> None:
     parser = argparse.ArgumentParser(description="MTProto account.checkUsername")
     sub = parser.add_subparsers(dest="command", required=True)

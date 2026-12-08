@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+from handlechecker.infrastructure.observability.cli import cli
+from handlechecker.infrastructure.observability.health import start_watch_health
 from handlechecker.modules.fragment.application.filter import run_fragment_filter
 from handlechecker.modules.fragment.infrastructure.cache import DEFAULT_DB_PATH
 from handlechecker.modules.words.application.pipeline import CANDIDATES_PATH
@@ -78,7 +80,9 @@ def _read_progress(db_path: Path) -> tuple[int, list[tuple[str, int]]]:
         conn.close()
 
 
+@cli
 def watch_main() -> None:
+    start_watch_health()
     parser = argparse.ArgumentParser(description="Fragment skaner — live kuzatish")
     parser.add_argument("--interval", type=float, default=5.0, help="Yangilash intervali (sek)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="SQLite cache yo'li")
@@ -156,6 +160,7 @@ def watch_main() -> None:
         print("\nTo‘xtatildi.")
 
 
+@cli
 def filter_main() -> None:
     parser = argparse.ArgumentParser(description="Fragment scrape filtr")
     parser.add_argument("--workers", type=int, default=12, help="Parallel HTTP workerlar")

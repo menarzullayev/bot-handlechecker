@@ -7,12 +7,14 @@ import asyncio
 import json
 from typing import Any
 
+from handlechecker.infrastructure.observability.cli import cli
 from handlechecker.modules.telegram.infrastructure.auth import login_phone, login_qr
 from handlechecker.modules.telegram.infrastructure.session_store import list_sessions
 from handlechecker.shared.i18n import t
 from handlechecker.shared.infrastructure.config import get_settings
 
 
+@cli
 def config_main() -> None:
     s = get_settings()
     print(t("tg-api-id", value=str(s.telegram_api_id or "(yo'q)")))
@@ -36,6 +38,7 @@ def _print_saved(result: dict[str, Any]) -> None:
     print("   " + t("tg-env", slot=str(result["slot"])) + "\n")
 
 
+@cli
 def auth_main() -> None:
     parser = argparse.ArgumentParser(description="Telegram userbot session login")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -74,5 +77,6 @@ def auth_main() -> None:
         return
 
 
+@cli
 def main() -> None:
     auth_main()
