@@ -9,30 +9,31 @@ from typing import Any
 
 from handlechecker.modules.telegram.infrastructure.auth import login_phone, login_qr
 from handlechecker.modules.telegram.infrastructure.session_store import list_sessions
+from handlechecker.shared.i18n import t
 from handlechecker.shared.infrastructure.config import get_settings
 
 
 def config_main() -> None:
     s = get_settings()
-    print(f"TELEGRAM_API_ID:  {s.telegram_api_id or "(yo'q)"}")
+    print(t("tg-api-id", value=str(s.telegram_api_id or "(yo'q)")))
     print(
         f"TELEGRAM_API_HASH: {'*' * 8 + s.telegram_api_hash[-4:] if s.telegram_api_hash else "(yo'q)"}"  # noqa: E501 - console status line
     )
-    print(f"telegram_configured: {s.telegram_configured}")
+    print(t("tg-configured", value=str(s.telegram_configured)))
     sessions = s.session_strings()
-    print(f"sessions: {len(sessions)}")
+    print(t("tg-sessions", count=str(len(sessions))))
 
 
 def _print_saved(result: dict[str, Any]) -> None:
-    print("\n✅ Session saqlandi")
-    print(f"   Slot:       {result['slot']}")
-    print(f"   User:       {result.get('first_name')} (id={result['telegram_id']})")
+    print("\n" + t("tg-session-saved"))
+    print("   " + t("tg-slot", value=str(result["slot"])))
+    print("   " + t("tg-user", name=str(result.get("first_name")), id=str(result["telegram_id"])))
     if result.get("username"):
-        print(f"   Username:   @{result['username']}")
+        print("   " + t("tg-username", value=str(result["username"])))
     if result.get("phone"):
-        print(f"   Phone:      {result['phone']}")
-    print(f"   Fayl:       {result['session_file']}")
-    print(f"   .env:       HC_SESSION_{result['slot']} yangilandi\n")
+        print("   " + t("tg-phone", value=str(result["phone"])))
+    print("   " + t("tg-file", value=str(result["session_file"])))
+    print("   " + t("tg-env", slot=str(result["slot"])) + "\n")
 
 
 def auth_main() -> None:

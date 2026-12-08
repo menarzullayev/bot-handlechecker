@@ -14,6 +14,7 @@ from pathlib import Path
 
 from handlechecker.modules.tme.application.filter import DEFAULT_SOURCE, STATS_PATH, run_tme_filter
 from handlechecker.modules.tme.infrastructure.cache import DEFAULT_DB_PATH
+from handlechecker.shared.i18n import t
 
 
 def filter_main() -> None:
@@ -24,7 +25,7 @@ def filter_main() -> None:
     parser.add_argument("--no-resume", action="store_true", help="Cache'ni e'tiborsiz qoldirish")
     args = parser.parse_args()
 
-    print(f"t.me filtr boshlandi (workers={args.workers})...")
+    print(t("tme-start", workers=str(args.workers)))
     stats = asyncio.run(
         run_tme_filter(
             source=args.source,
@@ -35,11 +36,16 @@ def filter_main() -> None:
     )
     print(json.dumps(stats, ensure_ascii=False, indent=2))
     print(
-        f"\nKeyingi bosqich (maybe_free): {stats['maybe_free_kept']:,} / {stats['source_total']:,} "
-        f"({100 * stats['maybe_free_kept'] / max(stats['source_total'], 1):.1f}%)"
+        "\n"
+        + t(
+            "tme-next",
+            kept=f"{stats['maybe_free_kept']:,}",
+            total=f"{stats['source_total']:,}",
+            pct=f"{100 * stats['maybe_free_kept'] / max(stats['source_total'], 1):.1f}",
+        )
     )
-    print(f"t.me band (chiqarildi): {stats['taken_filtered']:,}")
-    print(f"Stats: {STATS_PATH}")
+    print(t("tme-removed", count=f"{stats['taken_filtered']:,}"))
+    print(t("tme-stats", path=str(STATS_PATH)))
 
 
 def _running() -> bool:
@@ -93,18 +99,20 @@ def watch_main() -> None:
             pct = 100 * checked / args.total if args.total else 0
             bar = "█" * int(40 * checked / args.total) + "░" * (40 - int(40 * checked / args.total))
 
-            print("t.me skaner — live")
+            print(t("tme-live"))
             print("=" * 50)
-            print(f"Jarayon:   {'✅ ishlayapti' if _running() else '⏹ to‘xtagan'}")
-            print(f"Progress:  {checked:,} / {args.total:,}  ({pct:.2f}%)")
-            print(f"           [{bar}]")
+            print(t("tme-job", state=t("state-running") if _running() else t("state-stopped")))
+            print(
+                t("tme-progress", checked=f"{checked:,}", total=f"{args.total:,}", pct=f"{pct:.2f}")
+            )
+            print("           " + t("tme-bar", bar=bar))
             if rate:
-                print(f"Tezlik:    {rate:.1f}/s  |  ETA: ~{eta_min:.0f} min")
-            print(f"maybe_free: {maybe:,}  |  taken: {taken:,}")
+                print(t("tme-rate", rate=f"{rate:.1f}", eta=f"{eta_min:.0f}"))
+            print(t("tme-maybe", maybe=f"{maybe:,}", taken=f"{taken:,}"))
             print()
             for status, count in rows:
                 print(f"  {status:12} {count:>8,}")
-            print(f"\n{time.strftime('%H:%M:%S')}  (Ctrl+C)")
+            print("\n" + t("tme-tick", time=time.strftime("%H:%M:%S")))
             time.sleep(args.interval)
     except KeyboardInterrupt:
-        print("\nTo‘xtatildi.")
+        print("\n" + t("tme-stopped"))
