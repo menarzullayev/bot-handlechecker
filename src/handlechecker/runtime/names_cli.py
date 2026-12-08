@@ -14,6 +14,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from handlechecker.infrastructure.observability.cli import cli
+from handlechecker.infrastructure.observability.health import start_watch_health
 from handlechecker.modules.fragment.application.filter import run_fragment_filter
 from handlechecker.modules.fragment.infrastructure.cache import DEFAULT_DB_PATH as FRAGMENT_DB
 from handlechecker.modules.mtproto.application.filter import run_mtproto_filter
@@ -112,7 +114,9 @@ def _progress_for_usernames(
     return len(hit), Counter(s for _, s in hit)
 
 
+@cli
 def watch_main(args: argparse.Namespace) -> None:
+    start_watch_health()
     usernames = _load_candidate_usernames(Path(args.source) if args.source else None)
     total = len(usernames)
     username_set = set(usernames)
@@ -181,6 +185,7 @@ def watch_main(args: argparse.Namespace) -> None:
         print("\nTo‘xtatildi.")
 
 
+@cli
 def check_main(
     *,
     limit: int | None = 100,
@@ -280,6 +285,7 @@ def mtproto_run(
     return stats
 
 
+@cli
 def mtproto_main(args: argparse.Namespace) -> None:
     mtproto_run(
         source=Path(args.source),
@@ -292,6 +298,7 @@ def mtproto_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def check_ismlarcom_main(args: argparse.Namespace) -> None:
     check_main(
         limit=args.limit,
@@ -308,6 +315,7 @@ def check_ismlarcom_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def mtproto_ismlarcom_main(args: argparse.Namespace) -> None:
     mtproto_run(
         source=Path(args.source),
@@ -320,6 +328,7 @@ def mtproto_ismlarcom_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def full_ismlarcom_main(args: argparse.Namespace) -> None:
     check_main(
         limit=args.limit,
@@ -345,6 +354,7 @@ def full_ismlarcom_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def build_chinese_main(args: argparse.Namespace) -> None:
     stats = build_chinese_candidates(
         source=Path(args.source) if args.source else None,
@@ -355,6 +365,7 @@ def build_chinese_main(args: argparse.Namespace) -> None:
     print(f"\nTayyor: {stats['dest']} ({stats['username_candidates']:,} ta username)")
 
 
+@cli
 def check_chinese_main(args: argparse.Namespace) -> None:
     source_path = Path(args.source)
     if not source_path.is_file():
@@ -392,18 +403,21 @@ def check_chinese_main(args: argparse.Namespace) -> None:
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
+@cli
 def build_gram_main(args: argparse.Namespace) -> None:
     stats = build_gram_candidates()
     print(json.dumps(stats, ensure_ascii=False, indent=2))
     print(f"\nTayyor: {stats['dest']} ({stats['username_candidates']} ta username)")
 
 
+@cli
 def build_gram_priority_main(args: argparse.Namespace) -> None:
     stats = build_gram_priority_candidates()
     print(json.dumps(stats, ensure_ascii=False, indent=2))
     print(f"\nUstuvor ro'yxat: {stats['dest']} ({stats['username_candidates']} ta)")
 
 
+@cli
 def check_gram_main(args: argparse.Namespace) -> None:
     check_main(
         limit=args.limit,
@@ -420,6 +434,7 @@ def check_gram_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def mtproto_gram_main(args: argparse.Namespace) -> None:
     mtproto_run(
         source=Path(args.source),
@@ -432,6 +447,7 @@ def mtproto_gram_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def full_gram_main(args: argparse.Namespace) -> None:
     check_main(
         limit=args.limit,
@@ -457,6 +473,7 @@ def full_gram_main(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def scrape_ismlarcom_main(args: argparse.Namespace) -> None:
     names = asyncio.run(
         scrape_ismlarcom(
@@ -474,6 +491,7 @@ def scrape_ismlarcom_main(args: argparse.Namespace) -> None:
     print(f"Yozildi: {path} ({len(names)} ism, o'g'il={male}, qiz={female}, top100={top100})")
 
 
+@cli
 def build_ismlarcom_main(args: argparse.Namespace) -> None:
     stats = build_username_candidates(
         source_path=Path(args.source),
@@ -485,6 +503,7 @@ def build_ismlarcom_main(args: argparse.Namespace) -> None:
     print(json.dumps(stats, ensure_ascii=False, indent=2))
 
 
+@cli
 def scrape_main(args: argparse.Namespace) -> None:
     names = asyncio.run(
         scrape_ismlarim(
@@ -500,6 +519,7 @@ def scrape_main(args: argparse.Namespace) -> None:
     print(f"Yozildi: {path} ({len(names)} ism, o'g'il={male}, qiz={female})")
 
 
+@cli
 def build_main(args: argparse.Namespace) -> None:
     stats = build_username_candidates(
         source_path=Path(args.source),
@@ -519,6 +539,7 @@ def check_cli(args: argparse.Namespace) -> None:
     )
 
 
+@cli
 def probe_main(args: argparse.Namespace) -> None:
     scrape_limit = max(args.limit, 120)
     print(f"1/3 Scrape ({scrape_limit} ism)...")
@@ -535,6 +556,7 @@ def probe_main(args: argparse.Namespace) -> None:
     check_main(limit=args.limit, workers=12)
 
 
+@cli
 def main() -> None:
     parser = argparse.ArgumentParser(description="O'zbek ismlar — ismlarim.uz")
     sub = parser.add_subparsers(dest="cmd", required=True)

@@ -12,11 +12,14 @@ import sys
 import time
 from pathlib import Path
 
+from handlechecker.infrastructure.observability.cli import cli
+from handlechecker.infrastructure.observability.health import start_watch_health
 from handlechecker.modules.tme.application.filter import DEFAULT_SOURCE, STATS_PATH, run_tme_filter
 from handlechecker.modules.tme.infrastructure.cache import DEFAULT_DB_PATH
 from handlechecker.shared.i18n import t
 
 
+@cli
 def filter_main() -> None:
     parser = argparse.ArgumentParser(description="t.me HTTP filtr (1-qavat)")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="Kirish JSONL")
@@ -60,7 +63,9 @@ def _running() -> bool:
     return bool(out.stdout.strip())
 
 
+@cli
 def watch_main() -> None:
+    start_watch_health()
     parser = argparse.ArgumentParser(description="t.me skaner — live kuzatish")
     parser.add_argument("--interval", type=float, default=5.0)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH)

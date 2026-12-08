@@ -485,6 +485,7 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "pydantic-settings" },
     { name = "sentry-sdk" },
+    { name = "structlog" },
     { name = "uzbek-text-tools" },
 ]
 
@@ -517,6 +518,7 @@ requires-dist = [
     { name = "pypinyin", marker = "extra == 'chinese'", specifier = ">=0.55.0" },
     { name = "qrcode", marker = "extra == 'telegram'", specifier = ">=8.2" },
     { name = "sentry-sdk", specifier = "==3.0.1" },
+    { name = "structlog", specifier = "==26.1.0" },
     { name = "uzbek-text-tools", specifier = ">=0.1.0" },
 ]
 provides-extras = ["telegram", "chinese"]
@@ -1471,6 +1473,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/5a/25/705f7ede684ad1221c46b82f4dc41946cd3ad674b129fe43e8bbf09dfedb/sentry_sdk-3.0.1.tar.gz", hash = "sha256:f70e3b7e789e2bfbb8d5614615037ab73303647aa7f782cc442452c6289696d7", size = 894494, upload-time = "2026-11-25T13:07:08.45Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a3/42/71f6dc2a1179b54526ca93b429e7311953c944eafb5424ce4ed065a32a25/sentry_sdk-3.0.1-py3-none-any.whl", hash = "sha256:feb0c131d2e497842e968f13363ef5f065f61d2517be005328766bc00e28e4b8", size = 477923, upload-time = "2026-11-25T13:07:06.904Z" },
+]
+
+[[package]]
+name = "structlog"
+version = "26.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/89/b4a0bcfdf4f71a3dea31379f095929613d7e4528a0996bca6aa964cd0dca/structlog-26.1.0.tar.gz", hash = "sha256:f63a716cbd1b1291cf7661de7794b455acfa4c43c5bcf1630e6ad5ddc1adb3b7", size = 1459881, upload-time = "2026-06-06T07:33:39.348Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a9/18/489c97b834dfff9cf2fc2507cede4bcd4b11e67f84bc462acd1992496f86/structlog-26.1.0-py3-none-any.whl", hash = "sha256:e081a26d6c373e6d201eca24eede26d8ffab07f88f477822e679183428d3d91e", size = 73764, upload-time = "2026-06-06T07:33:38.046Z" },
 ]
 
 [[package]]

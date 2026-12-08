@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 
+from handlechecker.infrastructure.observability.cli import cli
 from handlechecker.modules.words.application.pipeline import STATS_PATH, build_username_candidates
 from handlechecker.modules.words.domain.normalize import word_to_username_candidates
 from handlechecker.modules.words.infrastructure.fetch import (
@@ -17,6 +18,7 @@ from handlechecker.modules.words.infrastructure.fetch import (
 from handlechecker.shared.i18n import t
 
 
+@cli
 def fetch_main() -> None:
     parser = argparse.ArgumentParser(description="word_freq.json ni data/raw/ ga yuklash")
     parser.add_argument("--no-hf", action="store_true", help="Faqat uzbek-text-tools paketi")
@@ -25,6 +27,7 @@ def fetch_main() -> None:
     print(json.dumps(meta, ensure_ascii=False, indent=2))
 
 
+@cli
 def build_main() -> None:
     parser = argparse.ArgumentParser(description="To'liq word_freq → username nomzodlari")
     parser.add_argument("--min-freq", type=int, default=1, help="Minimal chastota")
@@ -42,6 +45,7 @@ def build_main() -> None:
     print("\n" + t("words-done", dest=str(stats["dest"])))
 
 
+@cli
 def smoke_main() -> None:
     parser = argparse.ArgumentParser(description="So'zlar bazasi smoke test")
     parser.add_argument("--limit", type=int, default=50_000, help="Tekshiriladigan so'zlar")
