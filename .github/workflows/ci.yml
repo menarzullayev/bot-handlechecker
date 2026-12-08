@@ -16,4 +16,4 @@ jobs:
       coverage-source: "src"
       diff-cover-min: 80
       # Tier-A documents (AGENTS.md, LICENSE, ...) arrive with the docs pull request.
-      required-files: false
+      required-files: true
