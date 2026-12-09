@@ -8,7 +8,7 @@ from pathlib import Path
 from fluent.runtime import FluentBundle, resolver
 from fluent.syntax import FluentParser
 
-# fluent.runtime 0.4.0 renders arguments over 1000 characters as an error: lift the limit (0007.16).
+# fluent.runtime 0.4.0 renders arguments over 2500 characters as an error: lift the limit (0007.16).
 resolver.MAX_PART_LENGTH = 1_000_000
 
 LOCALES = ("uz", "ru", "en")

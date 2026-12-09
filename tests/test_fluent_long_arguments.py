@@ -1,4 +1,4 @@
-"""fluent.runtime 0.4.0 renders an argument longer than 1000 characters as an error.
+"""fluent.runtime 0.4.0 renders an argument longer than 2500 characters as an error.
 
 The limit is lifted in handlechecker/shared/i18n, which builds the bundles (decision 0007.16).
 """
