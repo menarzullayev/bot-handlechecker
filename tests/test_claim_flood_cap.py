@@ -133,3 +133,84 @@ async def test_run_claims_skips_the_flooded_account_and_keeps_the_others(
     assert by_name["bbb2"].status == "claimed"
     assert by_name["ddd4"].status == "claimed"
     assert slept == []
+
+
+def _patch_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        claim,
+        "_errors",
+        lambda: SimpleNamespace(
+            FloodWait=FloodWaitError,
+            UsernamePurchaseAvailable=type("A", (Exception,), {}),
+            UsernameInvalid=type("I", (Exception,), {}),
+        ),
+    )
+
+
+async def test_short_check_flood_is_waited_out_then_checked_again(
+    monkeypatch: pytest.MonkeyPatch, slept: list[float]
+) -> None:
+    _patch_errors(monkeypatch)
+
+    class Client:
+        def __init__(self) -> None:
+            self.checks = 0
+
+        async def check_username(self, *_: Any) -> bool:
+            self.checks += 1
+            if self.checks == 1:
+                raise FloodWaitError(5)
+            return True
+
+        async def create_channel(self, *_: Any, **__: Any) -> SimpleNamespace:
+            return SimpleNamespace(id=-100)
+
+        async def set_chat_username(self, *_: Any) -> None:
+            return None
+
+    result = await claim.claim_username(Client(), slot=1, username="abc")
+    assert result.status == "claimed"
+    assert slept == [6]
+
+
+async def test_short_create_flood_is_waited_out_then_created(
+    monkeypatch: pytest.MonkeyPatch, slept: list[float]
+) -> None:
+    _patch_errors(monkeypatch)
+
+    class Client:
+        def __init__(self) -> None:
+            self.creates = 0
+
+        async def check_username(self, *_: Any) -> bool:
+            return True
+
+        async def create_channel(self, *_: Any, **__: Any) -> SimpleNamespace:
+            self.creates += 1
+            if self.creates == 1:
+                raise FloodWaitError(5)
+            return SimpleNamespace(id=-100)
+
+        async def set_chat_username(self, *_: Any) -> None:
+            return None
+
+    result = await claim.claim_username(Client(), slot=1, username="abc")
+    assert result.status == "claimed"
+    assert slept == [6]
+
+
+async def test_long_create_flood_skips_the_account_without_waiting(
+    monkeypatch: pytest.MonkeyPatch, slept: list[float]
+) -> None:
+    _patch_errors(monkeypatch)
+
+    class Client:
+        async def check_username(self, *_: Any) -> bool:
+            return True
+
+        async def create_channel(self, *_: Any, **__: Any) -> SimpleNamespace:
+            raise FloodWaitError(7200)
+
+    with pytest.raises(AccountFloodedError):
+        await claim.claim_username(Client(), slot=1, username="abc")
+    assert slept == []
