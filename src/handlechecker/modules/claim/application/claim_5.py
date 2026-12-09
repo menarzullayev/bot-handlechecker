@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import importlib
-from typing import Any
 
+from handlechecker.modules.claim.application.flood import flood_retry
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
 
@@ -33,16 +33,6 @@ POST = (
     "💬 Narx va kelishuv uchun yozing: @" + CONTACT
 )
 GAP = 8  # akkauntlar orasidagi pauza
-
-
-async def flood_retry(factory: Any, label: str, errors: Any) -> Any:
-    while True:
-        try:
-            return await factory()
-        except errors.FloodWait as e:
-            w = getattr(e, "value", 30)
-            print(f"      ⏳ {label}: FloodWait {w}s", flush=True)
-            await asyncio.sleep(w + 3)
 
 
 async def main() -> None:
