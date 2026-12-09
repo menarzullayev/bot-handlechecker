@@ -57,12 +57,11 @@ class FakeClient:
         return None
 
 
-class FakePyrogram:
-    def __init__(self, floods: dict[str, int]) -> None:
-        self.floods = floods
+def fake_pyrogram(floods: dict[str, int]) -> SimpleNamespace:
+    def client(**kwargs: Any) -> FakeClient:
+        return FakeClient(kwargs["session_string"], floods)
 
-    def Client(self, **kwargs: Any) -> FakeClient:  # noqa: N802 - pyrogram's own name
-        return FakeClient(kwargs["session_string"], self.floods)
+    return SimpleNamespace(Client=client)
 
 
 @pytest.fixture
@@ -89,7 +88,7 @@ def _fake_import(monkeypatch: pytest.MonkeyPatch, floods: dict[str, int]) -> Non
 
     def fake(name: str, *args: Any, **kwargs: Any) -> Any:
         if name == "pyrogram":
-            return FakePyrogram(floods)
+            return fake_pyrogram(floods)
         if name == "pyrogram.errors":
             return FAKE_ERRORS
         return real_import(name, *args, **kwargs)
