@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import importlib
-from typing import Any
 
+from handlechecker.modules.claim.application.flood import AccountFloodedError, flood_retry
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
 
@@ -38,23 +38,15 @@ POST = (
 GAP = 20  # bitta akkauntdagi kanallar orasidagi pauza
 
 
-async def flood_retry(factory: Any, label: str, errors: Any) -> Any:
-    while True:
-        try:
-            return await factory()
-        except errors.FloodWait as e:
-            w = getattr(e, "value", 30)
-            print(f"      ⏳ {label}: FloodWait {w}s", flush=True)
-            await asyncio.sleep(w + 3)
-
-
 async def main() -> None:
     pyrogram = importlib.import_module("pyrogram")
     errors = importlib.import_module("pyrogram.errors")
     s = get_settings()
     sess = dict(load_sessions_with_slots())
 
-    done, failed, taken = [], [], []
+    done: list[tuple[int, str | None, str]] = []
+    failed: list[tuple[int, str, str]] = []
+    taken: list[str] = []
     for slot, unames in ASSIGN.items():
         c = pyrogram.Client(
             name=f"hc{slot}_dist",
@@ -101,6 +93,13 @@ async def main() -> None:
                         pass
                     done.append((slot, me.username, u))
                     print(f"  ✅ @{u}  https://t.me/{u}", flush=True)
+                except AccountFloodedError as e:
+                    failed.extend((slot, v, "AccountFloodedError") for v in unames[j:])
+                    print(
+                        f"  ⛔ slot {slot}: {e}; qolgan username'lar o'tkazib yuboriladi",
+                        flush=True,
+                    )
+                    break
                 except Exception as e:
                     failed.append((slot, u, type(e).__name__))
                     print(f"  ❌ @{u}  {type(e).__name__}: {str(e)[:50]}", flush=True)

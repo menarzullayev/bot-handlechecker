@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import asyncio
 import importlib
-from typing import Any
 
+from handlechecker.modules.claim.application.flood import AccountFloodedError, flood_retry
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.shared.infrastructure.config import get_settings
 
@@ -29,17 +29,6 @@ POST = (
 GAP = 60  # muvaffaqiyatli yaratish orasidagi pauza (create-flood oldini)
 
 
-async def flood_retry(coro_factory: Any, label: str, errors: Any) -> Any:
-    """FloodWait bo'lsa kutib qayta urinadi. Boshqa xato → ko'tariladi."""
-    while True:
-        try:
-            return await coro_factory()
-        except errors.FloodWait as e:
-            w = getattr(e, "value", 30)
-            print(f"        ⏳ {label}: FloodWait {w}s — kutilmoqda")
-            await asyncio.sleep(w + 3)
-
-
 async def main() -> None:
     pyrogram = importlib.import_module("pyrogram")
     errors = importlib.import_module("pyrogram.errors")
@@ -53,7 +42,8 @@ async def main() -> None:
         in_memory=True,
         no_updates=True,
     )
-    done, failed = [], []
+    done: list[tuple[str, str]] = []
+    failed: list[tuple[str, str]] = []
     async with c:
         me = await c.get_me()
         print(f"Akkaunt: @{me.username}\n")
@@ -79,6 +69,10 @@ async def main() -> None:
                     pass
                 done.append((u, f"https://t.me/{u}"))
                 print(f"  ✅ {i}/6  @{u}  https://t.me/{u}")
+            except AccountFloodedError as e:
+                failed.extend((v, "AccountFloodedError") for v in REMAINING[i - 1 :])
+                print(f"  ⛔ {e}; qolgan username'lar o'tkazib yuboriladi")
+                break
             except Exception as e:
                 failed.append((u, type(e).__name__))
                 print(f"  ❌ {i}/6  @{u}  → {type(e).__name__}: {str(e)[:55]}")

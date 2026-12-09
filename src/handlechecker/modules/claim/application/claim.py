@@ -12,6 +12,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from handlechecker.modules.claim.application.flood import (
+    MAX_FLOOD_WAIT,
+    AccountFloodedError,
+    flood_wait_value,
+)
 from handlechecker.modules.telegram.infrastructure.session_store import load_sessions_with_slots
 from handlechecker.modules.words.infrastructure.fetch import DEFAULT_DATA_DIR
 from handlechecker.shared.infrastructure.config import get_settings
@@ -45,7 +50,7 @@ def _make_client(slot: int, session_string: str) -> Any:
 class ClaimResult:
     username: str
     slot: int
-    status: str  # claimed | skipped_taken | error
+    status: str  # claimed | skipped_taken | skipped_flood | error
     channel_id: int | None = None
     channel_title: str | None = None
     error: str | None = None
@@ -69,7 +74,10 @@ async def _check_available(client: Any, username: str) -> tuple[bool, str | None
     except errors.UsernameInvalid:
         return False, "invalid_username", "USERNAME_INVALID"
     except errors.FloodWait as exc:
-        await asyncio.sleep(float(exc.value) + 1)
+        wait = flood_wait_value(exc)
+        if wait > MAX_FLOOD_WAIT:
+            raise AccountFloodedError(f"check @{username}: FloodWait {wait}s") from exc
+        await asyncio.sleep(wait + 1)
         return await _check_available(client, username)
     except Exception as exc:
         code = getattr(exc, "ID", type(exc).__name__)
@@ -112,7 +120,10 @@ async def claim_username(
                 channel_title=title,
             )
         except errors.FloodWait as exc:
-            await asyncio.sleep(float(exc.value) + 1)
+            wait = flood_wait_value(exc)
+            if wait > MAX_FLOOD_WAIT:
+                raise AccountFloodedError(f"create @{username}: FloodWait {wait}s") from exc
+            await asyncio.sleep(wait + 1)
         except Exception as exc:
             err_code = getattr(exc, "ID", type(exc).__name__)
             return ClaimResult(
@@ -139,6 +150,7 @@ async def run_claims(
     results_path.parent.mkdir(parents=True, exist_ok=True)
     clients: dict[int, Any] = {}
     started: dict[int, bool] = {}
+    flooded: set[int] = set()  # accounts skipped for the rest of this run (flood.py)
 
     async def get_client(slot: int, session: str) -> Any:
         if slot not in clients:
@@ -167,8 +179,18 @@ async def run_claims(
                     print(f"[skip] @{username} allaqachon egallangan")
                 continue
             slot, session = sessions[i % len(sessions)]
-            client = await get_client(slot, session)
-            result = await claim_username(client, slot=slot, username=username, dry_run=dry_run)
+            if slot in flooded:
+                result = ClaimResult(username=username, slot=slot, status="skipped_flood")
+            else:
+                client = await get_client(slot, session)
+                try:
+                    result = await claim_username(
+                        client, slot=slot, username=username, dry_run=dry_run
+                    )
+                except AccountFloodedError as exc:
+                    flooded.add(slot)
+                    print(f"[flood] slot={slot}: {exc}; akkaunt bu safar o'tkazib yuboriladi")
+                    result = ClaimResult(username=username, slot=slot, status="skipped_flood")
             out.append(result)
             with results_path.open("a", encoding="utf-8") as f:
                 row = asdict(result)
