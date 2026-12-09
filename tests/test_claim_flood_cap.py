@@ -4,6 +4,7 @@ No real waiting happens: asyncio.sleep is replaced by a recorder, and the cap is
 FloodWait value, so no clock is read (time-machine has nothing to control here).
 """
 
+import asyncio
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -30,7 +31,7 @@ def slept(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     async def record(seconds: float) -> None:
         waits.append(seconds)
 
-    monkeypatch.setattr(flood.asyncio, "sleep", record)
+    monkeypatch.setattr(asyncio, "sleep", record)
     return waits
 
 

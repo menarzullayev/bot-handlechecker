@@ -42,7 +42,8 @@ async def main() -> None:
         in_memory=True,
         no_updates=True,
     )
-    done, failed = [], []
+    done: list[tuple[str, str]] = []
+    failed: list[tuple[str, str]] = []
     async with c:
         me = await c.get_me()
         print(f"Akkaunt: @{me.username}\n")

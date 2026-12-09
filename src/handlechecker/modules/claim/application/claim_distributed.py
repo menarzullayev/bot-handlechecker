@@ -44,7 +44,9 @@ async def main() -> None:
     s = get_settings()
     sess = dict(load_sessions_with_slots())
 
-    done, failed, taken = [], [], []
+    done: list[tuple[int, str | None, str]] = []
+    failed: list[tuple[int, str, str]] = []
+    taken: list[str] = []
     for slot, unames in ASSIGN.items():
         c = pyrogram.Client(
             name=f"hc{slot}_dist",
